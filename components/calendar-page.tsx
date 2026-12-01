@@ -43,6 +43,7 @@ export default function CalendarPage() {
   const [notice, setNotice] = useState("");
   const [filterMenu, setFilterMenu] = useState(false);
   const [realCustomers, setRealCustomers] = useState<Array<{ id: string; name: string; phone: string }>>([]);
+  const [appointmentStats, setAppointmentStats] = useState({ total: 0, pending: 0, confirmed: 0 });
 
   useEffect(() => {
     fetch("/api/contacts")
@@ -51,7 +52,15 @@ export default function CalendarPage() {
         setRealCustomers((result.contacts ?? []).map((item) => ({ id: item.id, name: item.name, phone: item.phone ?? "" })));
       })
       .catch(() => setRealCustomers([]));
-  }, []);
+    const start = new Date(selectedDate);
+    start.setHours(0, 0, 0, 0);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 1);
+    fetch(`/api/appointments?start=${start.toISOString()}&end=${end.toISOString()}`)
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((result: { stats?: { total: number; pending: number; confirmed: number } }) => setAppointmentStats(result.stats ?? { total: 0, pending: 0, confirmed: 0 }))
+      .catch(() => setAppointmentStats({ total: 0, pending: 0, confirmed: 0 }));
+  }, [selectedDate]);
 
   const weekStart = useMemo(() => {
     const date = new Date(selectedDate);
@@ -151,13 +160,14 @@ export default function CalendarPage() {
     <header className="relative z-30 flex h-14 shrink-0 items-center justify-between bg-[#131722] px-4 text-white sm:px-6 lg:pl-[276px]">
       <button onClick={openMenu} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white" aria-label="Mở menu"><Menu className="h-5 w-5" /></button>
       <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold lg:left-[calc(50%+130px)]">Lịch hẹn</h1>
-      <div className="flex items-center gap-1"><button aria-label="Tìm kiếm" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Search className="h-[18px] w-[18px]" /></button><button aria-label="Thông báo: 3" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button></div>
+      <div className="flex items-center gap-1"><button aria-label="Tìm kiếm" onClick={() => document.dispatchEvent(new MouseEvent("click", { bubbles: true }))} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Search className="h-[18px] w-[18px]" /></button><button aria-label="Thông báo: 3" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button></div>
     </header>
+    <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#E6C994] bg-[#FDF6E7] px-3 py-2 text-center text-xs text-[#73521C] sm:text-[13px]"><Eye className="h-4 w-4 shrink-0" /><span>Bản demo — bạn xem được mọi thứ nhưng không thêm, sửa hay xoá dữ liệu.</span></div>
 
     <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7 lg:pl-[284px]">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-[22px] font-bold tracking-tight text-slate-900 sm:text-2xl">Lịch hẹn</h2><p className="mt-1 text-xs text-slate-500">Theo dõi lịch và khung giờ của đội ngũ.</p></div><div className="flex items-center gap-2"><button onClick={() => setAgentOpen(true)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"><Sparkles className="h-4 w-4 text-violet-500" />Hỏi AI Agent</button><button onClick={() => openBooking()} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#2B54C3] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700"><Plus className="h-4 w-4" />Đặt lịch</button></div></div>
 
-      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">{[["Tổng lịch", "0", "bg-blue-50 text-blue-600", CalendarDays], ["Chờ xác nhận", "0", "bg-amber-50 text-amber-600", Clock3], ["Đã xác nhận", "0", "bg-emerald-50 text-emerald-600", Check]].map(([label, count, color, Icon]) => { const Symbol = Icon as typeof CalendarDays; return <article key={label as string} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5"><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${color as string}`}><Symbol className="h-4 w-4" /></span><p className="mt-3 text-[10px] font-medium text-slate-500 sm:text-xs">{label as string}</p><p className="mt-0.5 text-xl font-bold text-slate-900 sm:text-2xl">{count as string}</p></article>; })}</div>
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:gap-4">{[["Tổng lịch", String(appointmentStats.total), "bg-blue-50 text-blue-600", CalendarDays], ["Chờ xác nhận", String(appointmentStats.pending), "bg-amber-50 text-amber-600", Clock3], ["Đã xác nhận", String(appointmentStats.confirmed), "bg-emerald-50 text-emerald-600", Check]].map(([label, count, color, Icon]) => { const Symbol = Icon as typeof CalendarDays; return <article key={label as string} className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm sm:p-5"><span className={`flex h-8 w-8 items-center justify-center rounded-lg ${color as string}`}><Symbol className="h-4 w-4" /></span><p className="mt-3 text-[10px] font-medium text-slate-500 sm:text-xs">{label as string}</p><p className="mt-0.5 text-xl font-bold text-slate-900 sm:text-2xl">{count as string}</p></article>; })}</div>
 
       <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 sm:px-5"><div className="flex items-center gap-2"><button onClick={() => changeRange(-1)} aria-label="Khoảng thời gian trước" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ArrowLeft className="h-4 w-4" /></button><button onClick={() => { const today = new Date(2026, 10, 18); setSelectedDate(today); setBookingDate(dateValue(today)); }} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50">Hôm nay</button><button onClick={() => changeRange(1)} aria-label="Khoảng thời gian tiếp theo" className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"><ArrowRight className="h-4 w-4" /></button><h3 className="ml-1 text-xs font-bold text-slate-800 sm:ml-2 sm:text-sm">{rangeLabel}</h3></div><div className="flex items-center gap-2"><div className="flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Chế độ xem lịch">{(["Ngày", "Tuần", "Tháng"] as const).map((item) => <button key={item} role="tab" aria-selected={view === item} onClick={() => setView(item)} className={`rounded-md px-2.5 py-1.5 text-[10px] font-semibold sm:px-3 sm:text-xs ${view === item ? "bg-white text-[#2B54C3] shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>{item}</button>)}</div><button onClick={() => setShowFilters((value) => !value)} aria-label="Tuỳ chọn bộ lọc" className={`rounded-lg border p-2 ${showFilters ? "border-blue-200 bg-blue-50 text-[#2B54C3]" : "border-slate-200 text-slate-500 hover:bg-slate-50"}`}><SlidersHorizontal className="h-4 w-4" /></button></div></header>
