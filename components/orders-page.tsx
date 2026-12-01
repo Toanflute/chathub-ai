@@ -89,7 +89,7 @@ export default function OrdersPage() {
   function updateStatus(order: Order, status: OrderStatus) {
     setOrders((current) => current.map((item) => item.id === order.id ? { ...item, status } : item));
     setEditing(null);
-    flash(status === "Đã huỷ" ? "Đơn hàng đã được huỷ trong bản demo." : "Đã cập nhật trạng thái đơn hàng.");
+    flash(status === "Đã huỷ" ? "Đơn hàng đã được huỷ." : "Đã cập nhật trạng thái đơn hàng.");
   }
 
   const statCard = (label: string, value: number, tone: string, icon: typeof Package, full = false) => {
@@ -103,7 +103,6 @@ export default function OrdersPage() {
       <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold lg:left-[calc(50%+130px)]">Đơn hàng</h1>
       <div className="flex items-center gap-1"><button aria-label="Tìm kiếm" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Search className="h-[18px] w-[18px]" /></button><button aria-label="Thông báo: 3" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button></div>
     </header>
-    <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#E6C994] bg-[#FDF6E7] px-3 py-2 text-center text-xs text-[#73521C] sm:text-[13px]"><Eye className="h-4 w-4 shrink-0" /><span>Bản demo — bạn xem được mọi thứ nhưng không thêm, sửa hay xoá dữ liệu.</span></div>
 
     <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7 lg:pl-[284px]">
       <h2 className="mb-3 text-lg font-bold text-slate-900">Tổng quan đơn hàng</h2>
@@ -136,7 +135,7 @@ export default function OrdersPage() {
                 <button onClick={() => router.push(`/dashboard?conversation=${order.id % 8 + 1}`)} aria-label={`Nhắn tin với ${order.customer}`} title="Mở hội thoại" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-[#2B54C3]"><MessageCircle className="h-4 w-4" /></button>
               </div>
             </div>
-            {expanded.includes(order.id) && <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-4 sm:px-5"><div className="grid gap-4 sm:grid-cols-2"><div><h4 className="text-[11px] font-bold text-slate-700">Thông tin đặt hàng</h4><p className="mt-1.5 text-xs leading-5 text-slate-500">{order.orderInfo}{order.note ? ` Ghi chú: ${order.note}` : ""}</p></div><div><h4 className="text-[11px] font-bold text-slate-700">Thông tin xử lý</h4><dl className="mt-1.5 space-y-1 text-xs"><div className="flex justify-between gap-3"><dt className="text-slate-500">Mã đơn</dt><dd className="font-mono text-slate-700">demo-or-{order.id}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Kiểu giao hàng</dt><dd className="text-right text-slate-700">{order.shipping}</dd></div></dl></div></div><div className="mt-3 flex justify-end"><button onClick={() => beginEdit(order)} className="rounded-lg bg-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-300">Sửa đơn</button></div></div>}
+            {expanded.includes(order.id) && <div className="border-t border-slate-200 bg-slate-50/70 px-4 py-4 sm:px-5"><div className="grid gap-4 sm:grid-cols-2"><div><h4 className="text-[11px] font-bold text-slate-700">Thông tin đặt hàng</h4><p className="mt-1.5 text-xs leading-5 text-slate-500">{order.orderInfo}{order.note ? ` Ghi chú: ${order.note}` : ""}</p></div><div><h4 className="text-[11px] font-bold text-slate-700">Thông tin xử lý</h4><dl className="mt-1.5 space-y-1 text-xs"><div className="flex justify-between gap-3"><dt className="text-slate-500">Mã đơn</dt><dd className="font-mono text-slate-700">{order.code}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Kiểu giao hàng</dt><dd className="text-right text-slate-700">{order.shipping}</dd></div></dl></div></div><div className="mt-3 flex justify-end"><button onClick={() => beginEdit(order)} className="rounded-lg bg-slate-200 px-3 py-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-300">Sửa đơn</button></div></div>}
           </article>)}
           {!filteredOrders.length && <div className="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center"><Package className="mx-auto h-8 w-8 text-slate-300" /><p className="mt-3 text-sm font-semibold text-slate-600">Không tìm thấy đơn hàng</p><p className="mt-1 text-xs text-slate-400">Thử từ khóa hoặc bộ lọc khác.</p></div>}
         </div>

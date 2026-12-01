@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function middleware(request: NextRequest) {
-  const isLoggedIn = request.cookies.get("chathub_demo_session")?.value === "authenticated";
+  const isLoggedIn = request.cookies.get("chathub-auth")?.value === "true";
   const { pathname } = request.nextUrl;
 
   if (pathname === "/login") {

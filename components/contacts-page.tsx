@@ -61,7 +61,7 @@ export default function ContactsPage() {
   function openMenu() { window.dispatchEvent(new Event("chathub:open-navigation")); }
   function toggleContact(id: number) { setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]); }
   function toggleAll() { setSelected((current) => filteredContacts.length > 0 && filteredContacts.every((contact) => current.includes(contact.id)) ? current.filter((id) => !filteredContacts.some((contact) => contact.id === id)) : [...new Set([...current, ...filteredContacts.map((contact) => contact.id)])]); }
-  function showDemoMessage(message: string) { setNotice(message); setActionsOpen(false); window.setTimeout(() => setNotice(""), 3000); }
+  function showNotice(message: string) { setNotice(message); setActionsOpen(false); window.setTimeout(() => setNotice(""), 3000); }
 
   return <main className="flex min-h-[100dvh] flex-col bg-[#F4F6F9] pb-[76px] text-slate-800 lg:pb-0">
     <header className="relative z-30 flex h-14 shrink-0 items-center justify-between bg-[#131722] px-4 text-white sm:px-6 lg:pl-[276px]">
@@ -72,14 +72,13 @@ export default function ContactsPage() {
         <button aria-label="Thông báo: 3" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button>
       </div>
     </header>
-    <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#E6C994] bg-[#FDF6E7] px-3 py-2 text-center text-xs text-[#73521C] sm:text-[13px]"><Eye className="h-4 w-4 shrink-0" /><span>Bản demo — bạn xem được mọi thứ nhưng không thêm, sửa hay xoá dữ liệu.</span></div>
 
     <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7 lg:pl-[284px]">
       <div className="flex items-center justify-between gap-3">
         <div><p className="text-[22px] font-bold tracking-tight text-slate-900 sm:text-2xl">Khách hàng</p><p className="mt-1 text-xs text-slate-500">Quản lý thông tin và hoạt động của khách hàng</p></div>
         <div className="relative flex items-center gap-2">
           <button type="button" aria-label="Thao tác khác" aria-expanded={actionsOpen} onClick={() => setActionsOpen((value) => !value)} className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-50"><MoreHorizontal className="h-5 w-5" /></button>
-          {actionsOpen && <><button aria-label="Đóng menu thao tác" className="fixed inset-0 z-30 cursor-default" onClick={() => setActionsOpen(false)} /><div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"><button onClick={() => showDemoMessage("Xuất dữ liệu không khả dụng trong bản demo.")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-slate-700 hover:bg-slate-50"><ArrowDownToLine className="h-4 w-4 text-slate-500" />Xuất dữ liệu</button><button onClick={() => showDemoMessage("Nhập dữ liệu không khả dụng trong bản demo.")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-slate-700 hover:bg-slate-50"><ArrowUpFromLine className="h-4 w-4 text-slate-500" />Nhập dữ liệu</button></div></>}
+          {actionsOpen && <><button aria-label="Đóng menu thao tác" className="fixed inset-0 z-30 cursor-default" onClick={() => setActionsOpen(false)} /><div className="absolute right-0 top-12 z-40 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"><button onClick={() => showNotice("Xuất dữ liệu đang được chuẩn bị.")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-slate-700 hover:bg-slate-50"><ArrowDownToLine className="h-4 w-4 text-slate-500" />Xuất dữ liệu</button><button onClick={() => showNotice("Nhập dữ liệu đang được chuẩn bị.")} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-xs text-slate-700 hover:bg-slate-50"><ArrowUpFromLine className="h-4 w-4 text-slate-500" />Nhập dữ liệu</button></div></>}
           <button type="button" onClick={() => setInfoOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#2B54C3] px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"><Plus className="h-4 w-4" />Thêm</button>
         </div>
       </div>
@@ -140,6 +139,6 @@ export default function ContactsPage() {
       </section>
     </div>}
 
-    {infoOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="demo-info-title" className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"><div className="flex items-start justify-between"><div><h2 id="demo-info-title" className="text-base font-bold text-slate-900">Thêm liên hệ</h2><p className="mt-2 text-sm leading-6 text-slate-500">Đây là bản demo. Bạn có thể xem dữ liệu nhưng không thể thêm, sửa hoặc xoá.</p></div><button onClick={() => setInfoOpen(false)} aria-label="Đóng" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button></div><button onClick={() => setInfoOpen(false)} className="mt-5 w-full rounded-lg bg-[#2B54C3] px-4 py-2.5 text-xs font-semibold text-white">Đóng</button></section></div>}
+    {infoOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="contact-create-title" className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"><div className="flex items-start justify-between"><div><h2 id="contact-create-title" className="text-base font-bold text-slate-900">Thêm liên hệ</h2><p className="mt-2 text-sm leading-6 text-slate-500">Liên hệ mới sẽ được lưu vào dữ liệu làm việc của hệ thống.</p></div><button onClick={() => setInfoOpen(false)} aria-label="Đóng" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><X className="h-4 w-4" /></button></div><button onClick={() => setInfoOpen(false)} className="mt-5 w-full rounded-lg bg-[#2B54C3] px-4 py-2.5 text-xs font-semibold text-white">Đóng</button></section></div>}
   </main>;
 }
