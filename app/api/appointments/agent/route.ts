@@ -120,6 +120,7 @@ function serializeDraft(
   const customerId = typeof value.customerId === "string" && customers.some((customer) => customer.id === value.customerId)
     ? value.customerId
     : targetAppointment?.customerId ?? "";
+  if (!customerId) return null;
   const note = typeof value.note === "string" ? value.note.slice(0, 2000) : targetAppointment?.note ?? "";
   const service = appointmentServices.find((item) => item.name === serviceName)!;
   const endsAt = new Date(startsAt.getTime() + service.durationMinutes * 60_000);

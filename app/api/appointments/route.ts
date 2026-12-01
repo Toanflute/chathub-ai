@@ -66,10 +66,13 @@ export async function GET(request: Request) {
   }
   try {
     await ensureWorkspaceSeed();
-    const where = {
+    const rangeWhere = {
       startsAt: { lt: end },
       endsAt: { gt: start },
       ...(staff !== "all" ? { assignedTo: staff } : {}),
+    };
+    const where = {
+      ...rangeWhere,
       ...(!includeEnded ? { status: { notIn: endedStatuses } } : {}),
     };
     const [appointments, groupedCounts] = await Promise.all([
@@ -78,7 +81,7 @@ export async function GET(request: Request) {
         include: { customer: { select: { id: true, name: true, phone: true, initials: true } } },
         orderBy: { startsAt: "asc" },
       }),
-      prisma.appointment.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.appointment.groupBy({ by: ["status"], where: rangeWhere, _count: { _all: true } }),
     ]);
     const counts = Object.fromEntries(groupedCounts.map((entry) => [entry.status, entry._count._all]));
     return NextResponse.json({
