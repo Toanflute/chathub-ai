@@ -27,7 +27,7 @@ import { useSettings } from "@/context/SettingsContext";
 export const primaryLinks = [
   { label: "Tin nhắn", href: "/inbox", icon: Inbox, badge: "7" },
   { label: "Liên hệ", href: "/contacts", icon: ContactRound },
-  { label: "Sản phẩm", href: "/products", icon: Package },
+  { label: "Sản phẩm", href: "/dashboard?section=products", icon: Package },
   { label: "Đơn hàng", href: "/orders", icon: ReceiptText, badge: "5" },
   { label: "Lịch hẹn", href: "/appointments", icon: CalendarDays },
 ];
@@ -35,15 +35,15 @@ export const primaryLinks = [
 export const automationLinks = [
   { label: "Tự động hoá", href: "/knowledge", icon: Zap },
   { label: "Workflow", href: "/workflows", icon: Workflow },
-  { label: "Trả lời nhanh", href: "/quick-replies", icon: MessageSquareText },
-  { label: "Chiến dịch", href: "/campaigns", icon: Send },
+  { label: "Trả lời nhanh", href: "/dashboard?section=quick-replies", icon: MessageSquareText },
+  { label: "Chiến dịch", href: "/dashboard?section=campaigns", icon: Send },
 ];
 
 export const adminLinks = [
   { label: "Kênh", href: "/channels", icon: Bot, badge: "3", alert: true },
-  { label: "Đội ngũ", href: "/team", icon: UsersRound },
-  { label: "Báo cáo", href: "/reports", icon: ChartNoAxesCombined },
-  { label: "Nhật ký hoạt động", href: "/activity", icon: FileClock },
+  { label: "Đội ngũ", href: "/dashboard?section=team", icon: UsersRound },
+  { label: "Báo cáo", href: "/dashboard?section=reports", icon: ChartNoAxesCombined },
+  { label: "Nhật ký hoạt động", href: "/dashboard?section=activity", icon: FileClock },
   { label: "Cài đặt", href: "/settings", icon: Settings },
 ];
 
@@ -77,7 +77,7 @@ export default function MainNavigation({
         darkMode ? "border-slate-700 bg-[#1F2937]" : "border-[#E9EBF1] bg-white"
       } ${
         mobile
-          ? `w-[min(330px,88vw)] shadow-2xl ${open ? "translate-x-0" : "-translate-x-full"}`
+          ? `w-full max-h-[calc(100dvh-58px)] rounded-b-2xl shadow-2xl ${open ? "translate-y-0" : "-translate-y-full"}`
           : showDesktopSidebar ? "hidden w-[260px] lg:flex" : "hidden"
       }`}
     >
@@ -99,7 +99,11 @@ export default function MainNavigation({
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={onToggleDarkMode}
+            onClick={() => {
+              window.localStorage.setItem("chathub-theme", darkMode ? "light" : "dark");
+              document.documentElement.classList.toggle("dark", !darkMode);
+              onToggleDarkMode();
+            }}
             className={`flex h-10 items-center gap-2 rounded-xl border px-2.5 text-[10px] font-semibold ${darkMode ? "border-slate-600 text-slate-200 hover:bg-slate-700" : "border-[#E8EAF0] text-[#565E6D] hover:bg-slate-50"}`}
           >
             {darkMode ? <Moon className="h-4 w-4 text-[#6675A7]" /> : <Sun className="h-4 w-4 text-[#E8A431]" />}
@@ -122,9 +126,11 @@ export default function MainNavigation({
           </a>
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
+              try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
               document.cookie = "chathub-auth=; path=/; max-age=0; SameSite=Lax";
               window.localStorage.removeItem("chathub-auth");
+              window.localStorage.removeItem("chathub-theme");
               window.location.replace("/login");
             }}
             className="flex h-10 items-center gap-2 rounded-xl border border-[#F4D6D8] bg-[#FFF5F5] px-2.5 text-[10px] font-semibold text-[#D34D57] hover:bg-[#FDEBED]"
@@ -169,7 +175,7 @@ export default function MainNavigation({
   return (
     <div
       aria-hidden={!open}
-      className={`fixed bottom-0 left-0 right-0 top-[60px] z-40 bg-[#101522]/50 transition-opacity duration-300 lg:hidden ${
+      className={`fixed bottom-0 left-0 right-0 top-[58px] z-40 bg-[#101522]/50 transition-opacity duration-300 lg:hidden ${
         open ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       role="presentation"

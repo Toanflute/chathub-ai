@@ -11,11 +11,11 @@ import {
 type MenuLink = { label: string; href: string; icon: typeof Inbox; badge?: string; badgeTone?: "blue" | "red" };
 
 const mainLinks: MenuLink[] = [
-  { label: "Tin nhắn", href: "/dashboard", icon: Inbox, badge: "7" },
-  { label: "Liên hệ", href: "/dashboard?section=contacts", icon: ContactRound },
+  { label: "Tin nhắn", href: "/inbox", icon: Inbox, badge: "7" },
+  { label: "Liên hệ", href: "/contacts", icon: ContactRound },
   { label: "Sản phẩm", href: "/dashboard?section=products", icon: Package },
-  { label: "Đơn hàng", href: "/dashboard?section=orders", icon: FileText, badge: "5" },
-  { label: "Lịch hẹn", href: "/dashboard?section=appointments", icon: CalendarDays },
+  { label: "Đơn hàng", href: "/orders", icon: FileText, badge: "5" },
+  { label: "Lịch hẹn", href: "/appointments", icon: CalendarDays },
 ];
 const automationLinks: MenuLink[] = [
   { label: "Tự động hoá", href: "/knowledge", icon: Zap },
@@ -24,7 +24,7 @@ const automationLinks: MenuLink[] = [
   { label: "Chiến dịch", href: "/dashboard?section=campaigns", icon: Send },
 ];
 const adminLinks: MenuLink[] = [
-  { label: "Kênh", href: "/dashboard?section=channels", icon: Bot, badge: "3", badgeTone: "red" },
+  { label: "Kênh", href: "/channels", icon: Bot, badge: "3", badgeTone: "red" },
   { label: "Đội ngũ", href: "/dashboard?section=team", icon: Users },
   { label: "Báo cáo", href: "/dashboard?section=reports", icon: BarChart3 },
   { label: "Nhật ký hoạt động", href: "/dashboard?section=activity", icon: Activity },
