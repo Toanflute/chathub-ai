@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "notification-website-disconnected",
+    "channel": "Website cmsnt.co",
+    "title": "Kênh mất kết nối",
+    "message": "Kênh Website cmsnt.co đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.",
+    "isRead": false,
+    "createdAt": "2026-09-23T19:32:02.588Z"
+  },
+  {
+    "id": "notification-fanpage-disconnected",
+    "channel": "Fanpage CMSNT",
+    "title": "Kênh mất kết nối",
+    "message": "Kênh Fanpage CMSNT đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.",
+    "isRead": false,
+    "createdAt": "2026-09-23T19:32:02.588Z"
+  },
+  {
+    "id": "notification-telegram-disconnected",
+    "channel": "Telegram Bot bán hàng",
+    "title": "Kênh mất kết nối",
+    "message": "Kênh Telegram Bot bán hàng đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.",
+    "isRead": false,
+    "createdAt": "2026-09-23T19:32:02.588Z"
+  }
+]

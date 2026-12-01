@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isAuthenticatedRequest } from "@/lib/api-auth";
 import { isDatabaseUnavailableError, isPrismaNotFoundError, isPrismaTableMissingError } from "@/lib/prisma-errors";
 import { readLocalJsonArray, updateLocalJsonArray } from "@/lib/local-json-store";
+import { ensureWorkspaceSeed } from "@/lib/workspace-seed";
 
 export const runtime = "nodejs";
 const DAY = 24 * 60 * 60 * 1000;
@@ -20,6 +21,7 @@ function relativeTime(date: Date) {
 export async function GET() {
   if (!isAuthenticatedRequest()) return NextResponse.json({ error: "Cần đăng nhập để xem thông báo." }, { status: 401 });
   try {
+    await ensureWorkspaceSeed();
     const notifications = await prisma.notification.findMany({ orderBy: { createdAt: "desc" } });
     const items = notifications.map((notification) => ({
       id: notification.id,
@@ -41,7 +43,17 @@ export async function GET() {
         isRead: boolean;
         createdAt: string;
       }>("notifications.json");
-      const items = notifications.map((notification) => ({
+      let storedNotifications = notifications;
+      if (storedNotifications.length === 0) {
+        const createdAt = new Date(Date.now() - 69 * 24 * 60 * 60 * 1000).toISOString();
+        storedNotifications = [
+          { id: "notification-website-disconnected", channel: "Website cmsnt.co", title: "Kênh mất kết nối", message: "Kênh Website cmsnt.co đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.", isRead: false, createdAt },
+          { id: "notification-fanpage-disconnected", channel: "Fanpage CMSNT", title: "Kênh mất kết nối", message: "Kênh Fanpage CMSNT đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.", isRead: false, createdAt },
+          { id: "notification-telegram-disconnected", channel: "Telegram Bot bán hàng", title: "Kênh mất kết nối", message: "Kênh Telegram Bot bán hàng đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.", isRead: false, createdAt },
+        ];
+        await updateLocalJsonArray<typeof storedNotifications[number], void>("notifications.json", () => ({ values: storedNotifications, result: undefined }));
+      }
+      const items = storedNotifications.map((notification) => ({
         id: notification.id,
         channel: notification.channel,
         title: notification.title,
