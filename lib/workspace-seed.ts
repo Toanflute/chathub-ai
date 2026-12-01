@@ -47,19 +47,6 @@ const channelConnectionSeeds = [
   { id: "channel-zalo-main", code: "ch-zalo-01", name: "Zalo OA", platform: "zalo_oa" },
 ].map((channel) => ({ ...channel, status: "needs_config", enabled: true }));
 
-const orderSeeds = [
-  { id: "order-or-7", code: "#EMO-OR-7", productName: "Áo thun cotton in logo cửa hàng", quantity: 2, category: "GOODS-TSHIRT", workflow: "Workflow bán tự động", total: 500000, currency: "Credits", status: "pending", placedAt: new Date("2026-09-10T22:00:00+07:00"), note: "Khách hẹn giao lại sáng mai, vui lòng gọi trước khi giao.", processingCode: "ch-or-7", deliveryType: "Nội dung dùng chung", contactId: "contact-bui-gia-huy" },
-  { id: "order-or-8", code: "#EMO-OR-8", productName: "Áo polo thêu logo", quantity: 1, category: "GOODS-POLO", workflow: "Workflow bán tự động", total: 450000, currency: "Credits", status: "pending", placedAt: new Date("2026-09-11T09:15:00+07:00"), note: "Khách muốn nhận vào giờ hành chính.", processingCode: "ch-or-8", deliveryType: "Nội dung dùng chung", contactId: "contact-hoang-bao-ngoc" },
-  { id: "order-or-9", code: "#EMO-OR-9", productName: "Túi canvas in theo yêu cầu", quantity: 2, category: "GOODS-BAG", workflow: "Workflow bán tự động", total: 320000, currency: "Credits", status: "pending", placedAt: new Date("2026-09-11T10:30:00+07:00"), note: "Đóng gói riêng từng sản phẩm.", processingCode: "ch-or-9", deliveryType: "Nội dung dùng chung", contactId: "contact-vu-anh-tuan" },
-  { id: "order-or-10", code: "#EMO-OR-10", productName: "Áo thun cotton in logo cửa hàng", quantity: 3, category: "GOODS-TSHIRT", workflow: "Workflow bán tự động", total: 800000, currency: "Credits", status: "processing", placedAt: new Date("2026-09-12T11:00:00+07:00"), note: "Đang đóng gói.", processingCode: "ch-or-10", deliveryType: "Nội dung dùng chung", contactId: "contact-nguyen-thu-ha" },
-  { id: "order-or-11", code: "#EMO-OR-11", productName: "Mũ lưỡi trai thêu chữ", quantity: 1, category: "GOODS-CAP", workflow: "Workflow bán tự động", total: 250000, currency: "Credits", status: "processing", placedAt: new Date("2026-09-12T14:20:00+07:00"), note: "Đã xác nhận thông tin nhận hàng.", processingCode: "ch-or-11", deliveryType: "Nội dung dùng chung", contactId: "contact-tran-minh-anh" },
-  { id: "order-or-12", code: "#EMO-OR-12", productName: "Áo hoodie in hình", quantity: 1, category: "GOODS-HOODIE", workflow: "Workflow bán tự động", total: 500000, currency: "Credits", status: "delivered", placedAt: new Date("2026-09-13T08:10:00+07:00"), note: "Khách đã xác nhận nhận hàng.", processingCode: "ch-or-12", deliveryType: "Nội dung dùng chung", contactId: "contact-pham-hoang-long" },
-  { id: "order-or-13", code: "#EMO-OR-13", productName: "Tất cotton cổ ngắn", quantity: 2, category: "GOODS-SOCKS", workflow: "Workflow bán tự động", total: 130000, currency: "Credits", status: "delivered", placedAt: new Date("2026-09-13T10:45:00+07:00"), note: "Giao thành công.", processingCode: "ch-or-13", deliveryType: "Nội dung dùng chung", contactId: "contact-le-quynh-chi" },
-  { id: "order-or-14", code: "#EMO-OR-14", productName: "Áo thun cotton in logo cửa hàng", quantity: 2, category: "GOODS-TSHIRT", workflow: "Workflow bán tự động", total: 690000, currency: "Credits", status: "delivered", placedAt: new Date("2026-09-14T13:05:00+07:00"), note: "Khách đã nhận đủ hàng.", processingCode: "ch-or-14", deliveryType: "Nội dung dùng chung", contactId: "contact-dang-minh-khoa" },
-  { id: "order-or-15", code: "#EMO-OR-15", productName: "Áo khoác gió in logo", quantity: 1, category: "GOODS-JACKET", workflow: "Workflow bán tự động", total: 450000, currency: "Credits", status: "delivered", placedAt: new Date("2026-09-15T16:40:00+07:00"), note: "Giao thành công.", processingCode: "ch-or-15", deliveryType: "Nội dung dùng chung", contactId: "contact-hoang-bao-ngoc" },
-  { id: "order-or-16", code: "#EMO-OR-16", productName: "Áo polo thêu logo", quantity: 1, category: "GOODS-POLO", workflow: "Workflow bán tự động", total: 400000, currency: "Credits", status: "cancelled", placedAt: new Date("2026-09-16T18:25:00+07:00"), note: "Khách yêu cầu huỷ trước khi giao.", processingCode: "ch-or-16", deliveryType: "Nội dung dùng chung", contactId: "contact-nguyen-thu-ha" },
-];
-
 const oldNotificationDate = new Date(Date.now() - 69 * 24 * 60 * 60 * 1000);
 const notificationSeeds = [
   { id: "notification-website-disconnected", channel: "Website cmsnt.co", message: "Kênh Website cmsnt.co đang mất kết nối. Hệ thống vẫn tự thử lại, nhưng nếu lâu không lên thì cần được kiểm tra.", createdAt: oldNotificationDate },
@@ -154,17 +141,5 @@ export async function ensureWorkspaceSeed() {
       }
     }
 
-    const ordersInitialized = await transaction.appState.createMany({
-      data: [{ key: "orders-seed-v1" }],
-      skipDuplicates: true,
-    });
-    if (ordersInitialized.count > 0) {
-      const contacts = await transaction.contact.findMany({ select: { id: true } });
-      const contactIds = new Set(contacts.map((contact) => contact.id));
-      await transaction.order.createMany({
-        data: orderSeeds.filter((order) => contactIds.has(order.contactId)),
-        skipDuplicates: true,
-      });
-    }
   });
 }

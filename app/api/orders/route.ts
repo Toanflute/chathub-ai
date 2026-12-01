@@ -40,7 +40,22 @@ export async function GET(request: Request) {
     const [orders, total, groupedCounts, orderCount] = await Promise.all([
       prisma.order.findMany({
         where,
-        include: { contact: { select: { id: true, name: true, phone: true, email: true } } },
+        include: {
+          contact: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+              conversations: {
+                where: { archivedAt: null },
+                select: { id: true },
+                orderBy: { updatedAt: "desc" },
+                take: 1,
+              },
+            },
+          },
+        },
         orderBy: [{ placedAt: "desc" }, { code: "asc" }],
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -70,6 +85,7 @@ export async function GET(request: Request) {
         contactId: order.contactId,
         customerName: order.contact?.name ?? "Khách hàng đã xoá",
         customerPhone: order.contact?.phone ?? "",
+        conversationId: order.contact?.conversations[0]?.id ?? null,
       })),
       stats: {
         total: orderCount,
