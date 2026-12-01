@@ -19,6 +19,7 @@ import {
   Puzzle,
   RefreshCw,
   RotateCcw,
+  Search,
   Send,
   Save,
   Server,
@@ -32,6 +33,7 @@ import {
 import BottomNavigation from "@/components/bottom-navigation";
 import MainNavigation from "@/components/main-navigation";
 import TopbarNavigation from "@/components/topbar-navigation";
+import SearchCommandPalette from "@/components/search-command-palette";
 import { useSettings } from "@/context/SettingsContext";
 import {
   genericSettingsFields,
@@ -227,6 +229,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
   const [appMenuOpen, setAppMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const [darkTheme, setDarkTheme] = useState(false);
   const [storageAvailable, setStorageAvailable] = useState(true);
@@ -488,7 +491,10 @@ export default function SettingsPage() {
             <ChevronDown className="hidden h-3.5 w-3.5 text-slate-300 sm:block" />
             <span className="truncate text-sm font-semibold text-slate-800">Cài đặt</span>
           </div>
-          <a href="/inbox" className="text-xs font-medium text-blue-700 hover:text-blue-800">Hộp thư</a>
+          <div className="flex items-center gap-1">
+            <button type="button" aria-label="Tìm kiếm" onClick={() => setSearchOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><Search className="h-[18px] w-[18px]" /></button>
+            <a href="/inbox" className="text-xs font-medium text-blue-700 hover:text-blue-800">Hộp thư</a>
+          </div>
         </header>
         <TopbarNavigation />
         <main className="min-h-0 flex-1 overflow-y-auto pb-[calc(70px+env(safe-area-inset-bottom))] md:pb-6">
@@ -662,6 +668,12 @@ export default function SettingsPage() {
           </section>
         </div>
         <BottomNavigation activePath="/settings" />
+        <SearchCommandPalette
+          open={searchOpen}
+          conversations={[]}
+          onClose={() => setSearchOpen(false)}
+          onOpenConversation={(id) => { window.location.assign(`/inbox?conversation=${encodeURIComponent(id)}`); }}
+        />
       </div>
     </div>
   );

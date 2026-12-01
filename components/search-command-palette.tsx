@@ -41,17 +41,17 @@ type SearchConversation = {
 const pageResults: SearchResult[] = [
   { id: "page-inbox", category: "Trang", label: "Tin nhắn", description: "Hộp thư hội thoại", icon: Inbox, href: "/inbox" },
   { id: "page-contacts", category: "Trang", label: "Liên hệ", description: "Danh sách khách hàng", icon: ContactRound, href: "/contacts" },
-  { id: "page-products", category: "Trang", label: "Sản phẩm", description: "Danh mục sản phẩm", icon: Package, href: "/products" },
+  { id: "page-products", category: "Trang", label: "Sản phẩm", description: "Danh mục sản phẩm", icon: Package, href: "/dashboard?section=products" },
   { id: "page-orders", category: "Trang", label: "Đơn hàng", description: "Quản lý đơn hàng", icon: ReceiptText, href: "/orders" },
   { id: "page-appointments", category: "Trang", label: "Lịch hẹn", description: "Lịch hẹn và nhắc việc", icon: CalendarDays, href: "/appointments" },
   { id: "page-automation", category: "Trang", label: "Tự động hoá", description: "Cấu hình AI và kho kiến thức", icon: Zap, href: "/knowledge" },
   { id: "page-workflows", category: "Trang", label: "Workflow", description: "Trình tạo luồng tự động", icon: Workflow, href: "/workflows" },
-  { id: "page-quick-replies", category: "Trang", label: "Trả lời nhanh", description: "Mẫu tin nhắn có sẵn", icon: MessageSquareText, href: "/quick-replies" },
+  { id: "page-quick-replies", category: "Trang", label: "Trả lời nhanh", description: "Mẫu tin nhắn có sẵn", icon: MessageSquareText, href: "/dashboard?section=quick-replies" },
 ];
 
 const productResults: SearchResult[] = [
-  { id: "product-shirt", category: "Sản phẩm", label: "Áo thun Cotton Premium", description: "SKU AT-042 · Còn hàng", icon: Package, href: "/products" },
-  { id: "product-bag", category: "Sản phẩm", label: "Túi Canvas Everyday", description: "SKU TC-018 · Còn hàng", icon: Package, href: "/products" },
+  { id: "product-shirt", category: "Sản phẩm", label: "Áo thun Cotton Premium", description: "SKU AT-042 · Còn hàng", icon: Package, href: "/dashboard?section=products" },
+  { id: "product-bag", category: "Sản phẩm", label: "Túi Canvas Everyday", description: "SKU TC-018 · Còn hàng", icon: Package, href: "/dashboard?section=products" },
 ];
 
 const orderResults: SearchResult[] = [

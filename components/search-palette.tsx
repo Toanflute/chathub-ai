@@ -18,11 +18,11 @@ type Result = {
 };
 
 const results: Result[] = [
-  { title: "Tin nhắn", subtitle: "Mở hộp thư hội thoại", group: "Trang", category: "Trang", href: "/dashboard", icon: Inbox, keywords: "inbox hội thoại chat" },
-  { title: "Liên hệ", subtitle: "Quản lý danh sách khách hàng", group: "Trang", category: "Trang", href: "/dashboard?section=contacts", icon: ContactRound, keywords: "khách hàng" },
+  { title: "Tin nhắn", subtitle: "Mở hộp thư hội thoại", group: "Trang", category: "Trang", href: "/inbox", icon: Inbox, keywords: "inbox hội thoại chat" },
+  { title: "Liên hệ", subtitle: "Quản lý danh sách khách hàng", group: "Trang", category: "Trang", href: "/contacts", icon: ContactRound, keywords: "khách hàng" },
   { title: "Sản phẩm", subtitle: "Danh mục sản phẩm", group: "Trang", category: "Trang", href: "/dashboard?section=products", icon: Package },
-  { title: "Đơn hàng", subtitle: "Theo dõi đơn hàng", group: "Trang", category: "Trang", href: "/dashboard?section=orders", icon: FileText },
-  { title: "Lịch hẹn", subtitle: "Lịch và cuộc hẹn", group: "Trang", category: "Trang", href: "/dashboard?section=appointments", icon: CalendarDays },
+  { title: "Đơn hàng", subtitle: "Theo dõi đơn hàng", group: "Trang", category: "Trang", href: "/orders", icon: FileText },
+  { title: "Lịch hẹn", subtitle: "Lịch và cuộc hẹn", group: "Trang", category: "Trang", href: "/appointments", icon: CalendarDays },
   { title: "Tự động hoá", subtitle: "Thư viện kiến thức và cài đặt AI", group: "Trang", category: "Trang", href: "/knowledge", icon: Bot, keywords: "knowledge ai" },
   { title: "Workflow", subtitle: "Thiết kế luồng hội thoại", group: "Trang", category: "Trang", href: "/workflows", icon: Workflow },
   { title: "Trả lời nhanh", subtitle: "Các câu trả lời đã lưu", group: "Trang", category: "Trang", href: "/dashboard?section=quick-replies", icon: MessageSquare },
