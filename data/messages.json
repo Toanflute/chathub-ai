@@ -1,1 +1,137 @@
-[]
+[
+  {
+    "id": "089bc87a-345e-4965-b6e8-316eba5008b1",
+    "metadata": null,
+    "conversationId": "4bb2b573-12e9-4b14-bfd7-1a8828c87b4c",
+    "role": "user",
+    "content": "Shop ơi, đơn hàng của mình khi nào giao tới vậy ạ?",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.577Z"
+  },
+  {
+    "id": "4a7d7516-bbba-4273-a17a-7442824b1cb0",
+    "metadata": null,
+    "conversationId": "634a69ee-b0f4-4db8-8a06-915e103cc678",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "9fa1e05c-9464-47d2-9885-d64df58686f6",
+    "metadata": null,
+    "conversationId": "634a69ee-b0f4-4db8-8a06-915e103cc678",
+    "role": "user",
+    "content": "Mình muốn hỏi thêm về sản phẩm bên shop.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "1b0306b3-6479-4dc4-913c-38ab2bc07576",
+    "metadata": null,
+    "conversationId": "46450e0e-587f-4041-91dd-a09ceb67fe46",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "ac11742f-b5d2-47af-b935-0903188606fb",
+    "metadata": null,
+    "conversationId": "46450e0e-587f-4041-91dd-a09ceb67fe46",
+    "role": "user",
+    "content": "Đơn của mình đang gặp vấn đề, shop hỗ trợ giúp nhé.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "4a0cf34f-8300-4eee-ad91-87ca6ced3844",
+    "metadata": null,
+    "conversationId": "e9dff9d4-f6c1-4fb1-b4c7-aade328b73ca",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "b1dacec4-85d0-40ef-8b34-af23c37a68b6",
+    "metadata": null,
+    "conversationId": "e9dff9d4-f6c1-4fb1-b4c7-aade328b73ca",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "63cb441e-65bf-4593-b15a-cc0f78b90b62",
+    "metadata": null,
+    "conversationId": "e9dff9d4-f6c1-4fb1-b4c7-aade328b73ca",
+    "role": "user",
+    "content": "Shop tư vấn giúp mình với ạ.",
+    "createdAt": "2026-09-10T15:02:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "cdb7486e-2fd0-4312-9940-3f809743a91b",
+    "metadata": null,
+    "conversationId": "47bb553e-9d69-4ad0-a942-fd464a470d32",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "db490d07-db87-4ecc-8fe9-9ef7416ec574",
+    "metadata": null,
+    "conversationId": "47bb553e-9d69-4ad0-a942-fd464a470d32",
+    "role": "user",
+    "content": "Mình là khách hàng cũ, muốn đặt thêm sản phẩm.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "e9e36be1-4b79-49ba-91bf-6d036d602366",
+    "metadata": null,
+    "conversationId": "643c12a7-bde1-462f-86c2-5f9004765d30",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "d852ef4d-f7ca-4c03-9bf2-3c2b3711d5ce",
+    "metadata": null,
+    "conversationId": "643c12a7-bde1-462f-86c2-5f9004765d30",
+    "role": "user",
+    "content": "Shop kiểm tra giúp mình tình trạng đơn nhé.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "891739e9-2efa-406e-a1cd-7f857a1d6728",
+    "metadata": null,
+    "conversationId": "22e7bf3f-532e-4043-8e62-fbfe5ab30ecd",
+    "role": "user",
+    "content": "Shop ơi, mình cần hỗ trợ thêm ạ.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "f6786873-7e3f-416e-b1b9-9fd9a03a62a9",
+    "metadata": null,
+    "conversationId": "22e7bf3f-532e-4043-8e62-fbfe5ab30ecd",
+    "role": "user",
+    "content": "Shop gửi mình bảng giá sỉ với ạ.",
+    "createdAt": "2026-09-10T15:01:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.578Z"
+  },
+  {
+    "id": "993be814-f8c5-4c41-bf78-317acf8b275b",
+    "metadata": null,
+    "conversationId": "788485cf-90f6-4f4a-9bd2-82d39caaed12",
+    "role": "user",
+    "content": "Cảm ơn shop, mình đã nhận được hàng.",
+    "createdAt": "2026-09-10T15:00:00.000Z",
+    "updatedAt": "2026-12-02T03:34:20.579Z"
+  }
+]
