@@ -122,16 +122,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex h-[100dvh] min-w-0 overflow-hidden">
       <aside
-        className={`hidden h-full shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 lg:flex ${collapsed ? "w-16" : "w-[260px]"}`}
+        className={`hidden h-full shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 dark:border-slate-800 dark:bg-[#0F131D] lg:flex ${collapsed ? "w-16" : "w-[260px]"}`}
       >
-        <div className={`flex h-14 shrink-0 items-center border-b border-slate-100 ${collapsed ? "justify-center" : "justify-between px-3"}`}>
-          {!collapsed && <span className="truncate text-sm font-bold text-slate-800">ChatHub AI</span>}
+        <div className={`flex h-14 shrink-0 items-center border-b border-slate-100 dark:border-slate-800 ${collapsed ? "justify-center" : "justify-between px-3"}`}>
+          {!collapsed && <span className="truncate text-sm font-bold text-slate-800 dark:text-slate-100">ChatHub AI</span>}
           <button
             type="button"
             onClick={toggleCollapsed}
             title={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
             aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
           </button>
@@ -151,11 +151,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
         {needsMobileNavigation && (
-          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 lg:hidden">
-            <button type="button" aria-label="Mở điều hướng" onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100">
+          <div className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 dark:border-slate-800 dark:bg-[#0F131D] lg:hidden">
+            <button type="button" aria-label="Mở điều hướng" onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-semibold text-slate-700">ChatHub AI</span>
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-100">ChatHub AI</span>
           </div>
         )}
         {children}
@@ -169,12 +169,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         }}
       >
         <aside
-          className={`absolute inset-y-0 left-0 flex w-[min(300px,88vw)] flex-col bg-white shadow-2xl transition-transform duration-200 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+          className={`absolute inset-y-0 left-0 flex w-[min(300px,88vw)] flex-col bg-white shadow-2xl transition-transform duration-200 dark:bg-[#0F131D] ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
           onMouseDown={(event) => event.stopPropagation()}
         >
-          <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4">
-            <span className="text-sm font-bold text-slate-800">ChatHub AI</span>
-            <button type="button" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-slate-100 px-4 dark:border-slate-800">
+            <span className="text-sm font-bold text-slate-800 dark:text-slate-100">ChatHub AI</span>
+            <button type="button" onClick={() => setMobileOpen(false)} aria-label="Đóng menu" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -225,20 +225,20 @@ function SidebarContents({
         <span title="Admin — Chủ sở hữu" className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-xs font-bold text-orange-700">
           AD<span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
         </span>
-        {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-900">Admin</p><p className="mt-0.5 text-xs text-slate-500">Chủ sở hữu</p></div>}
-        {!collapsed && <button type="button" aria-label="Thông tin tài khoản" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100"><UserRound className="h-4 w-4" /></button>}
+        {!collapsed && <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">Admin</p><p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Chủ sở hữu</p></div>}
+        {!collapsed && <button type="button" aria-label="Thông tin tài khoản" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"><UserRound className="h-4 w-4" /></button>}
       </div>
 
       {!collapsed && (
-        <div className="mt-4 grid grid-cols-2 gap-2 border-y border-slate-100 py-3">
-          <button type="button" onClick={onToggleTheme} className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">
+        <div className="mt-4 grid grid-cols-2 gap-2 border-y border-slate-100 py-3 dark:border-slate-800">
+          <button type="button" onClick={onToggleTheme} className="flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">
             {darkMode ? <Moon className="h-4 w-4 text-indigo-500" /> : <Sun className="h-4 w-4 text-amber-500" />}{darkMode ? "Tối" : "Sáng"}
           </button>
-          <button type="button" role="switch" aria-checked={receivingEnabled} onClick={onToggleReceiving} className="flex h-10 items-center justify-between gap-1 rounded-xl border border-slate-200 px-2 text-[9px] font-semibold text-slate-600">
+          <button type="button" role="switch" aria-checked={receivingEnabled} onClick={onToggleReceiving} className="flex h-10 items-center justify-between gap-1 rounded-xl border border-slate-200 px-2 text-[9px] font-semibold text-slate-600 dark:border-slate-700 dark:text-slate-300">
             <span className="leading-tight">Nhận hội thoại</span>
             <span className={`relative h-[17px] w-[30px] shrink-0 rounded-full transition ${receivingEnabled ? "bg-emerald-500" : "bg-slate-300"}`}><span className={`absolute top-[2px] h-[13px] w-[13px] rounded-full bg-white transition ${receivingEnabled ? "left-[15px]" : "left-[2px]"}`} /></span>
           </button>
-          <Link href="/settings?tab=permissions" onClick={() => onNavigate?.("/settings?tab=permissions")} className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"><Shield className="h-4 w-4 text-slate-400" />Bảo mật</Link>
+          <Link href="/settings?tab=permissions" onClick={() => onNavigate?.("/settings?tab=permissions")} className="flex h-9 items-center gap-2 rounded-xl border border-slate-200 px-2.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"><Shield className="h-4 w-4 text-slate-400" />Bảo mật</Link>
           <button type="button" onClick={onLogout} className="flex h-9 items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-2.5 text-[10px] font-semibold text-red-600 hover:bg-red-100"><LogOut className="h-4 w-4" />Đăng xuất</button>
         </div>
       )}
@@ -291,7 +291,7 @@ function SidebarSection({
               aria-current={active ? "page" : undefined}
               title={collapsed ? label : undefined}
               aria-label={collapsed ? label : undefined}
-              className={`relative flex min-h-10 items-center rounded-xl transition ${collapsed ? "mx-auto h-11 w-11 justify-center" : "gap-3 px-3 py-2"} ${active ? "bg-[#EEF2FC] font-semibold text-[#2B54C3]" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`}
+              className={`relative flex min-h-10 items-center rounded-xl transition ${collapsed ? "mx-auto h-11 w-11 justify-center" : "gap-3 px-3 py-2"} ${active ? "bg-[#EEF2FC] font-semibold text-[#2B54C3] dark:bg-[#1D2A45] dark:text-blue-300" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"}`}
             >
               <Icon className="h-[18px] w-[18px] shrink-0" />
               {!collapsed && <span className="min-w-0 flex-1 truncate text-[11px]">{label}</span>}

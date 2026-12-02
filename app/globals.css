@@ -12,3 +12,22 @@ body {
   color: #0f172a;
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.inbox-surface { background-color: #fff; }
+.inbox-border { border-color: #e9ebf1; }
+.inbox-primary-text { color: #262d3d; }
+.inbox-secondary-text { color: #3d4556; }
+.inbox-muted-text { color: #818899; }
+.inbox-subtle { background-color: #f4f5f8; }
+
+[data-theme="dark"] .inbox-surface { background-color: #151b27; }
+[data-theme="dark"] .inbox-border { border-color: #293243; }
+[data-theme="dark"] .inbox-primary-text { color: #e7eaf0; }
+[data-theme="dark"] .inbox-secondary-text { color: #c4cad5; }
+[data-theme="dark"] .inbox-muted-text { color: #929bad; }
+[data-theme="dark"] .inbox-subtle { background-color: #202838; }
+[data-theme="dark"] .inbox-panel { background-color: #0f131d; }
+[data-theme="dark"] .inbox-composer:not([data-mode="note"]) { background-color: #151b27; }
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select { color-scheme: dark; }

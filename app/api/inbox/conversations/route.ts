@@ -5,6 +5,7 @@ import { isAuthenticatedRequest } from "@/lib/api-auth";
 import { isDatabaseUnavailableError, isPrismaTableMissingError } from "@/lib/prisma-errors";
 import { readLocalJsonArray, updateLocalJsonArray } from "@/lib/local-json-store";
 import { getSystemSettingValue } from "@/lib/system-settings";
+import { ensureInboxSeed, ensureWorkspaceSeed } from "@/lib/workspace-seed";
 
 export const runtime = "nodejs";
 
@@ -90,6 +91,8 @@ async function loadConversations(includeArchived = false) {
 export async function GET(request: Request) {
   if (!isAuthenticatedRequest()) return NextResponse.json({ error: "Cần đăng nhập để xem hộp thư." }, { status: 401 });
   try {
+    await ensureWorkspaceSeed();
+    await ensureInboxSeed();
     const url = new URL(request.url);
     const conversations = await loadConversations(url.searchParams.get("includeArchived") === "true");
     return NextResponse.json({ conversations: conversations.map(mapConversation) });

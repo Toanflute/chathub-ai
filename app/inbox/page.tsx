@@ -396,7 +396,7 @@ export default function InboxPage() {
   }
 
   return (
-    <main data-theme={darkMode ? "dark" : "light"} className={`flex h-[100dvh] flex-col overflow-hidden text-[#202638] ${darkMode ? "bg-[#0F131D]" : "bg-[#F5F6FA]"}`}>
+    <main data-theme={darkMode ? "dark" : "light"} className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden text-[#202638] ${darkMode ? "bg-[#0F131D]" : "bg-[#F5F6FA]"}`}>
       <header className="z-40 flex h-[58px] shrink-0 items-center justify-between bg-[#131722] px-3 text-white sm:px-5">
         <div className="flex w-1/3 items-center lg:hidden">
           <button
@@ -423,7 +423,7 @@ export default function InboxPage() {
           </button>
         </div>
 
-        <div className={`hidden h-full min-w-0 flex-1 items-center gap-5 ${settings.appearance?.menuLayout === "sidebar" ? "lg:hidden" : "lg:flex"}`}>
+        <div className="hidden h-full min-w-0 flex-1 items-center gap-5 lg:flex">
           <a href="/inbox" className="shrink-0 text-[14px] font-extrabold tracking-tight">{String(settings.general?.systemName ?? "ChatHub")}</a>
           <nav aria-label="Điều hướng chính" className="flex min-w-0 flex-1 items-center gap-1">
             {primaryLinks.map(({ label, href, icon: Icon, badge }) => (
@@ -622,7 +622,7 @@ export default function InboxPage() {
           </div>
         </aside>
 
-        <section className={`${detailOpen && !showProfileMobile ? "flex" : "hidden md:flex"} inbox-panel min-w-0 flex-1 flex-col bg-[#F8F9FC]`}>
+        <section className={`${detailOpen && !showProfileMobile ? "flex" : "hidden md:flex"} inbox-panel min-h-0 min-w-0 flex-1 flex-col bg-[#F8F9FC]`}>
           <div className="inbox-surface inbox-border flex h-[62px] shrink-0 items-center justify-between border-b border-[#E9EBF1] bg-white px-3 sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
               <button type="button" aria-label="Quay lại danh sách" onClick={() => { setDetailOpen(false); setShowProfileMobile(false); }} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 md:hidden"><ArrowLeft className="h-5 w-5" /></button>
