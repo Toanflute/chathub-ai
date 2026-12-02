@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isAuthenticatedRequest } from "@/lib/api-auth";
+import { isPrismaNotFoundError, isPrismaTransactionConflictError } from "@/lib/prisma-errors";
 import { appointmentStatuses } from "@/lib/appointment-config";
 import { appointmentServices, appointmentStaff } from "@/lib/appointment-config";
 
@@ -36,7 +37,7 @@ export async function PATCH(request: Request, { params }: Params) {
       });
       return NextResponse.json(appointment);
     } catch (error) {
-      const notFound = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025";
+      const notFound = isPrismaNotFoundError(error);
       console.error("Updating appointment status failed:", error);
       return NextResponse.json({ error: notFound ? "Không tìm thấy lịch hẹn." : "Không thể cập nhật lịch hẹn." }, { status: notFound ? 404 : 500 });
     }
@@ -106,7 +107,7 @@ export async function PATCH(request: Request, { params }: Params) {
     return NextResponse.json(result.appointment);
   } catch (error) {
     console.error("Updating appointment failed:", error);
-    const conflict = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034";
+    const conflict = isPrismaTransactionConflictError(error);
     return NextResponse.json({ error: conflict ? "Khung giờ vừa được đặt. Vui lòng thử lại." : "Không thể cập nhật lịch hẹn." }, { status: conflict ? 409 : 500 });
   }
 }
@@ -117,7 +118,7 @@ export async function DELETE(_request: Request, { params }: Params) {
     await prisma.appointment.delete({ where: { id: params.id } });
     return NextResponse.json({ success: true });
   } catch (error) {
-    const notFound = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025";
+    const notFound = isPrismaNotFoundError(error);
     console.error("Deleting appointment failed:", error);
     return NextResponse.json({ error: notFound ? "Không tìm thấy lịch hẹn." : "Không thể xoá lịch hẹn." }, { status: notFound ? 404 : 500 });
   }

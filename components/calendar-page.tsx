@@ -79,7 +79,8 @@ function formatTime(value: string) {
 
 export default function CalendarPage() {
   const router = useRouter();
-  const [selectedDate, setSelectedDate] = useState(() => dayStart(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => new Date(2000, 0, 1));
+  const [calendarReady, setCalendarReady] = useState(false);
   const [view, setView] = useState<ViewMode>("Tuần");
   const [showFilters, setShowFilters] = useState(false);
   const [showEnded, setShowEnded] = useState(false);
@@ -91,7 +92,7 @@ export default function CalendarPage() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [bookingDate, setBookingDate] = useState(() => dateValue(new Date()));
+  const [bookingDate, setBookingDate] = useState("2000-01-01");
   const [bookingAppointments, setBookingAppointments] = useState<Appointment[]>([]);
   const [customerSearch, setCustomerSearch] = useState("");
   const [customerId, setCustomerId] = useState("");
@@ -128,6 +129,13 @@ export default function CalendarPage() {
         : `${formatDate(range.start)} – ${formatDate(rangeEndDate)}`;
 
   useEffect(() => {
+    const today = new Date();
+    setSelectedDate(dayStart(today));
+    setBookingDate(dateValue(today));
+    setCalendarReady(true);
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     fetch("/api/contacts", { signal: controller.signal })
       .then(async (response) => {
@@ -147,6 +155,7 @@ export default function CalendarPage() {
   }, []);
 
   useEffect(() => {
+    if (!calendarReady) return;
     const controller = new AbortController();
     const params = new URLSearchParams({
       start: range.start.toISOString(),
@@ -174,7 +183,7 @@ export default function CalendarPage() {
         if (!controller.signal.aborted) setAppointmentsLoading(false);
       });
     return () => controller.abort();
-  }, [employee, range.end, range.start, refreshKey, showEnded]);
+  }, [calendarReady, employee, range.end, range.start, refreshKey, showEnded]);
 
   useEffect(() => {
     if (!bookingOpen || !bookingDate) return;

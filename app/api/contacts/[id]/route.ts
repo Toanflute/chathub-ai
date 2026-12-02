@@ -23,10 +23,11 @@ function serializeContact(contact: {
   tag: string;
   assignee: string;
   activity: number;
-  notes: string[];
+  notes: unknown;
   createdAt: Date;
 }) {
-  return { ...contact, balance: Number(contact.balance), order: contact.orderNumber };
+  const notes = Array.isArray(contact.notes) ? contact.notes.filter((note): note is string => typeof note === "string") : [];
+  return { ...contact, notes, balance: Number(contact.balance), order: contact.orderNumber };
 }
 
 export async function PATCH(request: Request, { params }: Params) {

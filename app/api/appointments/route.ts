@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { isAuthenticatedRequest } from "@/lib/api-auth";
+import { isPrismaTransactionConflictError } from "@/lib/prisma-errors";
 import { ensureWorkspaceSeed } from "@/lib/workspace-seed";
 import { appointmentServices, appointmentStaff } from "@/lib/appointment-config";
 
@@ -140,8 +141,8 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Creating appointment failed:", error);
     return NextResponse.json(
-      { error: error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034" ? "Khung giờ vừa được đặt. Vui lòng thử lại." : "Không thể đặt lịch hẹn." },
-      { status: error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034" ? 409 : 500 },
+      { error: isPrismaTransactionConflictError(error) ? "Khung giờ vừa được đặt. Vui lòng thử lại." : "Không thể đặt lịch hẹn." },
+      { status: isPrismaTransactionConflictError(error) ? 409 : 500 },
     );
   }
 }

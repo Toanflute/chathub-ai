@@ -31,27 +31,26 @@ function outgoingEdges(edges: Array<{ source: string; target: string; sourceHand
   return edges.filter((edge) => edge.source === nodeId);
 }
 
-async function retrieveContext(client: OpenAI, embeddingModel: string, query: string, groupIds: string[]) {
+async function retrieveContext(query: string, groupIds: string[]) {
   const allowedIds = [...new Set(groupIds)].slice(0, MAX_RETRIEVAL_GROUPS);
   if (!allowedIds.length) return [] as RetrievedChunk[];
-  const embedded = await client.embeddings.create({ model: embeddingModel, input: query.slice(0, MAX_MESSAGE_LENGTH) });
-  const vector = embedded.data[0]?.embedding;
-  if (!vector || vector.length !== 1536) throw new Error("Embedding model phải trả về vector 1536 chiều để tương thích với cơ sở dữ liệu.");
-  const vectorLiteral = `[${vector.join(",")}]`;
-  const rows = await prisma.$queryRaw<RetrievedChunk[]>`
-    SELECT dc.content AS content,
-           d.title AS title,
-           d.source_url AS "sourceUrl",
-           (1 - (dc.embedding <=> ${vectorLiteral}::vector))::float8 AS similarity
-    FROM document_chunks dc
-    INNER JOIN documents d ON d.id = dc.document_id
-    WHERE dc.embedding IS NOT NULL
-      AND d.status = 'active'
-      AND d.knowledge_group_id = ANY(${allowedIds}::text[])
-    ORDER BY dc.embedding <=> ${vectorLiteral}::vector
-    LIMIT 5
-  `;
-  return rows.filter((row) => row.similarity >= 0.15);
+  const chunks = await prisma.documentChunk.findMany({
+    where: { document: { status: "active", knowledgeGroupId: { in: allowedIds } } },
+    include: { document: { select: { title: true, sourceUrl: true } } },
+  });
+  const terms = [...new Set(query.toLocaleLowerCase("vi").match(/[\p{L}\p{N}]+/gu) ?? [])];
+  if (!terms.length) return [];
+  return chunks.map((chunk) => {
+    const document = chunk.document as { title: string; sourceUrl: string | null };
+    const searchable = `${document.title} ${chunk.content}`.toLocaleLowerCase("vi");
+    const matches = terms.filter((term) => searchable.includes(term)).length;
+    return {
+      content: String(chunk.content),
+      title: document.title,
+      sourceUrl: document.sourceUrl,
+      similarity: matches / terms.length,
+    };
+  }).filter((row) => row.similarity >= 0.15).sort((a, b) => b.similarity - a.similarity).slice(0, 5);
 }
 
 async function answerWithAgent(args: {
@@ -70,7 +69,7 @@ async function answerWithAgent(args: {
   let context: RetrievedChunk[] = [];
   try {
     const groupIds = Array.isArray(data.knowledgeGroupIds) ? data.knowledgeGroupIds.filter((id): id is string => typeof id === "string") : [];
-    if (groupIds.length) context = await retrieveContext(client, args.settings.embeddingModel, args.userText, groupIds);
+    if (groupIds.length) context = await retrieveContext(args.userText, groupIds);
   } catch (error) {
     console.error("RAG retrieval failed:", error instanceof Error ? error.message : "unknown error");
     return { text: fallback, handoff: data.fallback !== "end" };

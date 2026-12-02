@@ -1,6 +1,6 @@
 {
   "name": "chathub-ai",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ChatHub AI multi-channel customer support desktop app",
   "author": {
     "name": "ChatHub AI",
@@ -19,10 +19,7 @@
     "electron:build:linux": "npm run build && electron-builder --linux --publish never",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
-    "db:studio": "prisma studio"
+    "db:generate": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -79,8 +76,7 @@
     ],
     "mac": {
       "target": [
-        { "target": "dmg", "arch": ["arm64", "x64"] },
-        { "target": "zip", "arch": ["arm64", "x64"] }
+        { "target": "dmg", "arch": ["arm64"] }
       ]
     },
     "win": {

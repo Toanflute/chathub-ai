@@ -23,7 +23,24 @@ function initializeDataPaths() {
 async function ensureLocalFiles(dataDirectory) {
   await mkdir(dataDirectory, { recursive: true });
   const packagedDataDirectory = path.join(app.getAppPath(), "data");
-  const fileNames = ["channels.json", "conversations.json", "messages.json", "settings.json", "notifications.json", "inbox-conversations.json"];
+  const fileNames = [
+    "ai-settings.json",
+    "app-state.json",
+    "appointments.json",
+    "channels.json",
+    "contacts.json",
+    "conversations.json",
+    "document-chunks.json",
+    "documents.json",
+    "inbox-conversations.json",
+    "knowledge-groups.json",
+    "messages.json",
+    "notifications.json",
+    "orders.json",
+    "settings.json",
+    "system-settings.json",
+    "workflows.json",
+  ];
 
   if (app.isPackaged) {
     await Promise.all(fileNames.map(async (fileName) => {
@@ -40,7 +57,10 @@ async function ensureLocalFiles(dataDirectory) {
   await Promise.all(fileNames.map(async (fileName) => {
     const filePath = path.join(dataDirectory, fileName);
     try {
-      await writeFile(filePath, fileName === "settings.json" ? "{}\n" : "[]\n", { flag: "wx", mode: 0o600 });
+      const defaultContent = fileName === "settings.json"
+        ? '{\n  "version": 1,\n  "settings": {},\n  "secrets": {}\n}\n'
+        : "[]\n";
+      await writeFile(filePath, defaultContent, { flag: "wx", mode: 0o600 });
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
     }

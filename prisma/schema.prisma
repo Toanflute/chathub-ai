@@ -1,13 +1,10 @@
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = ["postgresqlExtensions"]
-  binaryTargets   = ["native", "darwin", "darwin-arm64", "windows", "debian-openssl-3.0.x"]
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider   = "postgresql"
-  url        = env("DATABASE_URL")
-  extensions = [vector]
+  provider = "sqlite"
+  url      = "file:./local.db"
 }
 
 model AiSettings {
@@ -27,7 +24,7 @@ model AiSettings {
 model SystemSetting {
   key             String   @id
   value           Json?
-  secretEncrypted String?  @db.Text
+  secretEncrypted String?
   updatedAt       DateTime @updatedAt
 
   @@map("system_settings")
@@ -52,7 +49,7 @@ model Document {
   sourceUrl        String?
   sourceType       String          @default("website") // website, file, manual
   status           String          @default("active") // active, inactive, processing, failed
-  content          String          @db.Text
+  content          String
   metadata         Json?
   knowledgeGroupId String
   knowledgeGroup   KnowledgeGroup  @relation(fields: [knowledgeGroupId], references: [id], onDelete: Cascade)
@@ -70,11 +67,9 @@ model DocumentChunk {
   id         String                       @id @default(cuid())
   documentId String
   document   Document                     @relation(fields: [documentId], references: [id], onDelete: Cascade)
-  content    String                       @db.Text
+  content    String
   chunkIndex Int
-  // PostgreSQL pgvector column. Prisma treats this as an unsupported native type;
-  // vector similarity queries should use parameterized $queryRaw/$executeRaw SQL.
-  embedding  Unsupported("vector(1536)")?
+  embedding  Json?
   metadata   Json?
   createdAt  DateTime                     @default(now())
 
@@ -106,13 +101,13 @@ model Contact {
   phone         String?
   orderNumber   String?
   channel       String         @default("Chat Plugin")
-  balance       Decimal        @default(0) @db.Decimal(12, 2)
+  balance       Decimal        @default(0)
   address       String         @default("")
   connected     Boolean        @default(true)
   tag           String         @default("Khách hàng")
   assignee      String         @default("Chưa gán")
   activity      Int            @default(0)
-  notes         String[]       @default([])
+  notes         Json           @default("[]")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   conversations Conversation[]
@@ -156,11 +151,11 @@ model ChannelConnection {
   status         String         @default("needs_config")
   enabled        Boolean        @default(true)
   groupSync      Boolean        @default(false)
-  groups         String[]       @default([])
-  credentialsEncrypted String?  @db.Text
+  groups         Json           @default("[]")
+  credentialsEncrypted String?
   externalAccountId String?
   connectedAt    DateTime?
-  lastError      String?        @db.Text
+  lastError      String?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   conversations  Conversation[]
@@ -175,7 +170,7 @@ model Message {
   conversationId String
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   role           String // user, agent, assistant, note, system
-  content        String       @db.Text
+  content        String
   metadata       Json?
   createdAt      DateTime     @default(now())
 
@@ -190,11 +185,11 @@ model Order {
   quantity       Int      @default(1)
   category       String
   workflow       String   @default("Workflow bán tự động")
-  total          Decimal  @db.Decimal(14, 2)
+  total          Decimal
   currency       String   @default("Credits")
   status         String   @default("pending")
   placedAt       DateTime
-  note           String   @default("") @db.Text
+  note           String   @default("")
   processingCode String
   deliveryType   String   @default("Nội dung dùng chung")
   contactId      String?
@@ -217,7 +212,7 @@ model Appointment {
   durationMinutes Int      @default(60)
   assignedTo      String   @default("Ai cũng được")
   status          String   @default("pending")
-  note            String   @default("") @db.Text
+  note            String   @default("")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -230,7 +225,7 @@ model Notification {
   id        String   @id @default(cuid())
   channel   String
   title     String   @default("Kênh mất kết nối")
-  message   String   @db.Text
+  message   String
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
