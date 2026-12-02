@@ -88,6 +88,104 @@ async function loadConversations(includeArchived = false) {
   });
 }
 
+function dateValue(value: unknown, fallback = new Date()) {
+  const date = value instanceof Date ? value : new Date(String(value ?? ""));
+  return Number.isNaN(date.getTime()) ? fallback : date;
+}
+
+async function loadConversationsFromLocalFiles() {
+  const [conversations, contacts, messages, channels] = await Promise.all([
+    readLocalJsonArray<Record<string, unknown>>("conversations.json"),
+    readLocalJsonArray<Record<string, unknown>>("contacts.json"),
+    readLocalJsonArray<Record<string, unknown>>("messages.json"),
+    readLocalJsonArray<Record<string, unknown>>("channels.json"),
+  ]);
+  const contactsById = new Map(contacts.map((contact) => [String(contact.id), contact]));
+  const channelsById = new Map(channels.map((channel) => [String(channel.id), channel]));
+  const messagesByConversation = new Map<string, Record<string, unknown>[]>();
+  for (const message of messages) {
+    const conversationId = String(message.conversationId ?? "");
+    const rows = messagesByConversation.get(conversationId) ?? [];
+    rows.push(message);
+    messagesByConversation.set(conversationId, rows);
+  }
+
+  return conversations.filter((conversation) => !conversation.archivedAt).map((conversation) => {
+    const conversationId = String(conversation.id ?? "");
+    const contact = contactsById.get(String(conversation.contactId ?? ""));
+    const channel = channelsById.get(String(conversation.channelConnectionId ?? ""));
+    const conversationMessages = (messagesByConversation.get(conversationId) ?? [])
+      .sort((left, right) => dateValue(left.createdAt).getTime() - dateValue(right.createdAt).getTime());
+    const lastReadAt = dateValue(conversation.lastReadAt, new Date(0)).getTime();
+    const metadata = conversation.metadata && typeof conversation.metadata === "object" && !Array.isArray(conversation.metadata)
+      ? conversation.metadata as Record<string, unknown>
+      : {};
+    const rawStatus = String(conversation.status ?? "open");
+    const statusMap: Record<string, string> = {
+      open: "Đang mở",
+      pending: "Chờ xử lý",
+      resolved: "Đã xong",
+      closed: "Đã đóng",
+      handed_off: "Chờ xử lý",
+    };
+    const channelMap: Record<string, string> = {
+      MESSENGER: "messenger",
+      WEB_CHAT: "web",
+      TELEGRAM: "telegram",
+      ZALO: "zalo",
+      INSTAGRAM: "messenger",
+      DISCORD: "messenger",
+    };
+    const channelNameMap: Record<string, string> = {
+      MESSENGER: "Messenger",
+      WEB_CHAT: "Website cmsnt.co",
+      TELEGRAM: "Telegram",
+      ZALO: "Zalo",
+      INSTAGRAM: "Instagram",
+      DISCORD: "Discord",
+    };
+    const labels = Array.isArray(metadata.labels) && metadata.labels.every((label) => typeof label === "string")
+      ? metadata.labels
+      : ["Bot"];
+    const notes = Array.isArray(contact?.notes) ? contact.notes.filter((note): note is string => typeof note === "string") : [];
+    const updatedAt = dateValue(conversation.updatedAt);
+    return {
+      id: conversationId,
+      contactId: typeof contact?.id === "string" ? contact.id : null,
+      channelConnectionId: typeof conversation.channelConnectionId === "string" ? conversation.channelConnectionId : null,
+      name: typeof contact?.name === "string" ? contact.name : String(conversation.visitorId ?? "Khách hàng"),
+      initials: typeof contact?.initials === "string" ? contact.initials : "KH",
+      avatar: typeof contact?.avatar === "string" ? contact.avatar : "bg-slate-100 text-slate-700",
+      email: typeof contact?.email === "string" ? contact.email : "",
+      phone: typeof contact?.phone === "string" ? contact.phone : "",
+      order: typeof contact?.orderNumber === "string" ? contact.orderNumber : "",
+      channel: channelMap[String(conversation.channel)] ?? "web",
+      channelLabel: typeof channel?.name === "string" ? channel.name : channelNameMap[String(conversation.channel)] ?? "Website cmsnt.co",
+      date: updatedAt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }),
+      preview: String(conversationMessages.at(-1)?.content ?? "Chưa có tin nhắn"),
+      unread: conversationMessages.filter((message) => message.role === "user" && dateValue(message.createdAt).getTime() > lastReadAt).length,
+      status: statusMap[rawStatus] ?? "Đang mở",
+      labels,
+      ad: metadata.ad === true,
+      assignee: typeof conversation.assignee === "string" ? conversation.assignee : "Chưa gán",
+      team: typeof metadata.team === "string" ? metadata.team : "Chưa phân công",
+      priority: typeof metadata.priority === "string" ? metadata.priority : "Bình thường",
+      botEnabled: typeof metadata.botEnabled === "boolean" ? metadata.botEnabled : rawStatus !== "handed_off",
+      contactTag: typeof contact?.tag === "string" ? contact.tag : "",
+      balance: Number(contact?.balance ?? 0),
+      address: typeof contact?.address === "string" ? contact.address : "",
+      activity: Number(contact?.activity ?? 0),
+      notes,
+      messages: conversationMessages.map((message) => ({
+        id: String(message.id ?? ""),
+        role: String(message.role ?? "user"),
+        content: String(message.content ?? ""),
+        createdAt: dateValue(message.createdAt).toISOString(),
+      })),
+    };
+  });
+}
+
 export async function GET(request: Request) {
   if (!isAuthenticatedRequest()) return NextResponse.json({ error: "Cần đăng nhập để xem hộp thư." }, { status: 401 });
   try {
@@ -99,8 +197,10 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Loading inbox conversations failed; using local storage:", error);
     try {
-      const conversations = await readLocalJsonArray<Record<string, unknown>>("inbox-conversations.json");
-      return NextResponse.json({ conversations });
+      const conversations = await loadConversationsFromLocalFiles();
+      if (conversations.length) return NextResponse.json({ conversations, storage: "local" });
+      const legacyConversations = await readLocalJsonArray<Record<string, unknown>>("inbox-conversations.json");
+      return NextResponse.json({ conversations: legacyConversations, storage: "local" });
     } catch (storageError) {
       console.error("Loading local inbox conversations failed:", storageError);
       return NextResponse.json({ conversations: [] });

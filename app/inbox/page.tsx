@@ -22,6 +22,7 @@ import {
   Mic,
   Moon,
   MoreVertical,
+  PanelLeftClose,
   Paperclip,
   Search,
   Send,
@@ -184,30 +185,21 @@ export default function InboxPage() {
 
   useEffect(() => {
     let active = true;
-    async function loadData() {
+    const conversationsController = new AbortController();
+    const auxiliaryController = new AbortController();
+    const conversationsTimeout = window.setTimeout(() => conversationsController.abort(), 15_000);
+    const auxiliaryTimeout = window.setTimeout(() => auxiliaryController.abort(), 15_000);
+    async function loadConversations() {
       try {
-        const [conversationResponse, notificationResponse, channelResponse] = await Promise.all([
-          fetch("/api/inbox/conversations"),
-          fetch("/api/notifications"),
-          fetch("/api/channels"),
-        ]);
-        const [conversationData, notificationData, channelData] = await Promise.all([
-          conversationResponse.json(),
-          notificationResponse.json(),
-          channelResponse.json(),
-        ]);
-        if (!conversationResponse.ok || !notificationResponse.ok || !channelResponse.ok) {
-          throw new Error(conversationData.error ?? notificationData.error ?? channelData.error ?? "Không thể tải dữ liệu.");
-        }
+        const response = await fetch("/api/inbox/conversations", { signal: conversationsController.signal, cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? `Không thể tải hội thoại (HTTP ${response.status}).`);
+        if (!Array.isArray(data.conversations)) throw new Error("Dữ liệu hội thoại trả về không hợp lệ.");
         if (!active) return;
-        const items: Conversation[] = conversationData.conversations;
+        const items: Conversation[] = data.conversations;
         setConversations(items);
-        setChannelConnections(channelData.channels);
-        setNotifications(notificationData.notifications);
         const requestedChannelId = new URLSearchParams(window.location.search).get("channel");
-        if (requestedChannelId && channelData.channels.some((channel: ChannelConnection) => channel.id === requestedChannelId)) {
-          setActiveChannelId(requestedChannelId);
-        }
+        if (requestedChannelId) setActiveChannelId(requestedChannelId);
         const requestedId = new URLSearchParams(window.location.search).get("conversation");
         const initial = items.find((item) => item.id === requestedId)
           ?? items.find((item) => item.channelConnectionId === requestedChannelId)
@@ -221,11 +213,44 @@ export default function InboxPage() {
       } catch (error) {
         if (active) showNotice(error instanceof Error ? error.message : "Không thể tải hộp thư.");
       } finally {
+        window.clearTimeout(conversationsTimeout);
         if (active) setLoading(false);
       }
     }
-    void loadData();
-    return () => { active = false; };
+    async function loadAuxiliaryData() {
+      const results = await Promise.allSettled([
+        fetch("/api/notifications", { signal: auxiliaryController.signal, cache: "no-store" })
+          .then(async (response) => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error ?? `Không thể tải thông báo (HTTP ${response.status}).`);
+            if (!Array.isArray(data.notifications)) throw new Error("Dữ liệu thông báo trả về không hợp lệ.");
+            return data.notifications as NotificationItem[];
+          }),
+        fetch("/api/channels", { signal: auxiliaryController.signal, cache: "no-store" })
+          .then(async (response) => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error ?? `Không thể tải danh sách kênh (HTTP ${response.status}).`);
+            if (!Array.isArray(data.channels)) throw new Error("Dữ liệu kênh trả về không hợp lệ.");
+            return data.channels as ChannelConnection[];
+          }),
+      ]);
+      if (!active) return;
+      const [notificationResult, channelResult] = results;
+      if (notificationResult.status === "fulfilled") setNotifications(notificationResult.value);
+      else showNotice(notificationResult.reason instanceof Error ? notificationResult.reason.message : "Không thể tải thông báo.");
+      if (channelResult.status === "fulfilled") setChannelConnections(channelResult.value);
+      else showNotice(channelResult.reason instanceof Error ? channelResult.reason.message : "Không thể tải danh sách kênh.");
+      window.clearTimeout(auxiliaryTimeout);
+    }
+    void loadConversations();
+    void loadAuxiliaryData();
+    return () => {
+      active = false;
+      conversationsController.abort();
+      auxiliaryController.abort();
+      window.clearTimeout(conversationsTimeout);
+      window.clearTimeout(auxiliaryTimeout);
+    };
   }, []);
 
   const filteredConversations = useMemo(() => {
@@ -423,12 +448,21 @@ export default function InboxPage() {
           </button>
         </div>
 
-        <div className="hidden h-full min-w-0 flex-1 items-center gap-5 lg:flex">
-          <a href="/inbox" className="shrink-0 text-[14px] font-extrabold tracking-tight">{String(settings.general?.systemName ?? "ChatHub")}</a>
-          <nav aria-label="Điều hướng chính" className="flex min-w-0 flex-1 items-center gap-1">
+        <div className="hidden h-full min-w-0 flex-1 items-center gap-2 overflow-hidden lg:flex">
+          <button
+            type="button"
+            aria-label="Thu gọn hoặc mở rộng thanh bên"
+            title="Thu gọn hoặc mở rộng thanh bên"
+            onClick={() => window.dispatchEvent(new Event("chathub:open-navigation"))}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10"
+          >
+            <PanelLeftClose className="h-[18px] w-[18px]" />
+          </button>
+          <a href="/inbox" className="hidden shrink-0 text-[14px] font-extrabold tracking-tight 2xl:inline">{String(settings.general?.systemName ?? "ChatHub")}</a>
+          <nav aria-label="Điều hướng chính" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {primaryLinks.map(({ label, href, icon: Icon, badge }) => (
-              <a key={href} href={href} className={`flex h-9 shrink-0 items-center gap-2 rounded-lg px-2.5 text-[11px] font-semibold transition ${href === "/inbox" ? "bg-[#2B54C3]/25 text-blue-200" : "text-slate-300 hover:bg-white/10"}`}>
-                <Icon className="h-4 w-4" />{label}
+              <a key={href} aria-label={label} title={label} href={href} className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition 2xl:gap-2 2xl:px-2.5 ${href === "/inbox" ? "bg-[#2B54C3]/25 text-blue-200" : "text-slate-300 hover:bg-white/10"}`}>
+                <Icon className="h-4 w-4" /><span className="hidden 2xl:inline">{label}</span>
                 {badge && <span className="rounded-full bg-[#2B54C3] px-1.5 py-0.5 text-[9px] text-white">{badge}</span>}
               </a>
             ))}
@@ -437,8 +471,8 @@ export default function InboxPage() {
               ["admin", "Quản trị", adminLinks, Settings],
             ] as const).map(([key, label, links, Icon]) => (
               <div key={key} className="relative">
-                <button type="button" onClick={() => setNavigationMenu(navigationMenu === key ? null : key)} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-slate-300 hover:bg-white/10">
-                  <Icon className="h-4 w-4" />{label}<ChevronDown className="h-3 w-3" />
+                <button type="button" aria-label={label} title={label} onClick={() => setNavigationMenu(navigationMenu === key ? null : key)} className="flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-[11px] font-semibold text-slate-300 hover:bg-white/10 2xl:px-2.5">
+                  <Icon className="h-4 w-4" /><span className="hidden 2xl:inline">{label}</span><ChevronDown className="h-3 w-3" />
                   {key === "admin" && <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] text-white">3</span>}
                 </button>
                 {navigationMenu === key && (
@@ -449,7 +483,7 @@ export default function InboxPage() {
               </div>
             ))}
           </nav>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <button type="button" role="switch" aria-checked={receivingEnabled} aria-label="Nhận hội thoại mới" onClick={() => {
               const next = !receivingEnabled;
               setReceivingEnabled(next);
@@ -460,7 +494,7 @@ export default function InboxPage() {
             <button type="button" aria-label="Thông báo" onClick={() => setNotificationsOpen((open) => !open)} className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"><Bell className="h-[18px] w-[18px]" />{unreadNotificationCount > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px]">{unreadNotificationCount}</span>}</button>
             <button type="button" aria-label="Chuy đổi giao diện" onClick={toggleDarkMode} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10">{darkMode ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
             <div className="relative">
-              <button type="button" onClick={() => setNavigationMenu(navigationMenu === "profile" ? null : "profile")} className="flex h-9 items-center gap-2 rounded-lg px-2 text-[11px] text-white hover:bg-white/10"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F3A33B] text-[9px] font-bold">AD</span>Admin<ChevronDown className="h-3 w-3" /></button>
+              <button type="button" aria-label="Tài khoản Admin" onClick={() => setNavigationMenu(navigationMenu === "profile" ? null : "profile")} className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-1.5 text-[11px] text-white hover:bg-white/10 2xl:gap-2 2xl:px-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F3A33B] text-[9px] font-bold">AD</span><span className="hidden 2xl:inline">Admin</span><ChevronDown className="h-3 w-3" /></button>
               {navigationMenu === "profile" && <div className="absolute right-0 top-11 z-50 w-36 rounded-xl border border-slate-700 bg-[#1B2230] p-1.5 shadow-xl"><button type="button" onClick={() => { document.cookie = "chathub-auth=; path=/; max-age=0; SameSite=Lax"; window.localStorage.removeItem("chathub-auth"); window.location.replace("/login"); }} className="w-full rounded-lg px-3 py-2 text-left text-xs text-rose-300 hover:bg-white/10">Đăng xuất</button></div>}
             </div>
           </div>
@@ -617,7 +651,9 @@ export default function InboxPage() {
                 </div>
               </button>
             )) : (
-              <div className="px-6 py-12 text-center text-sm text-slate-500">{loading ? "Đang tải hộp thư..." : "Không tìm thấy hội thoại phù hợp."}</div>
+              <div className="px-6 py-12 text-center text-sm text-slate-500">
+                {loading ? "Đang tải hộp thư..." : conversations.length ? "Không tìm thấy hội thoại phù hợp." : "Chưa có hội thoại để hiển thị."}
+              </div>
             )}
           </div>
         </aside>
