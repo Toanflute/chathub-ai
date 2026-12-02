@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownToLine, ArrowUpFromLine, Bell, CalendarDays, Check, ChevronDown, ChevronRight,
-  ContactRound, Eye, FileText, LayoutGrid, Link2, Menu, MessageCircle, MoreHorizontal,
+  ContactRound, FileText, LayoutGrid, Link2, Menu, MessageCircle, MoreHorizontal,
   Plus, Search, SlidersHorizontal, ArrowUpDown, X,
 } from "lucide-react";
 
@@ -223,8 +223,6 @@ export default function ContactsPage() {
         <button aria-label="Thông báo: 3" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button>
       </div>
     </header>
-    <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#E6C994] bg-[#FDF6E7] px-3 py-2 text-center text-xs text-[#73521C] sm:text-[13px]"><Eye className="h-4 w-4 shrink-0" /><span>Bản demo — bạn xem được mọi thứ nhưng không thêm, sửa hay xoá dữ liệu.</span></div>
-
     <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7 lg:pl-[284px]">
       <div className="flex items-center justify-between gap-3">
         <div><p className="text-[22px] font-bold tracking-tight text-slate-900 sm:text-2xl">Khách hàng</p><p className="mt-1 text-xs text-slate-500">Quản lý thông tin và hoạt động của khách hàng</p></div>
