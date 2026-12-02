@@ -4,7 +4,6 @@ import {
   Activity,
   Bot,
   CalendarDays,
-  ChartNoAxesCombined,
   ContactRound,
   FileClock,
   Inbox,
@@ -42,7 +41,7 @@ export const automationLinks = [
 export const adminLinks = [
   { label: "Kênh", href: "/channels", icon: Bot, badge: "3", alert: true },
   { label: "Đội ngũ", href: "/dashboard?section=team", icon: UsersRound },
-  { label: "Báo cáo", href: "/dashboard?section=reports", icon: ChartNoAxesCombined },
+  { label: "Báo cáo", href: "/dashboard?section=reports", icon: Activity },
   { label: "Nhật ký hoạt động", href: "/dashboard?section=activity", icon: FileClock },
   { label: "Cài đặt", href: "/settings", icon: Settings },
 ];
