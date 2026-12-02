@@ -31,7 +31,6 @@ import {
   X,
 } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
-import MainNavigation from "@/components/main-navigation";
 import TopbarNavigation from "@/components/topbar-navigation";
 import SearchCommandPalette from "@/components/search-command-palette";
 import { useSettings } from "@/context/SettingsContext";
@@ -228,7 +227,6 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
-  const [appMenuOpen, setAppMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [categorySheetOpen, setCategorySheetOpen] = useState(false);
   const [darkTheme, setDarkTheme] = useState(false);
@@ -460,33 +458,10 @@ export default function SettingsPage() {
 
   return (
     <div className="flex h-[100dvh] min-h-0 bg-[#f6f7fa] text-slate-800">
-      <MainNavigation
-        darkMode={false}
-        receivingEnabled
-        activePath="/settings"
-        onToggleDarkMode={() => undefined}
-        onToggleReceiving={() => undefined}
-      />
-      {appMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/40 lg:hidden" onClick={() => setAppMenuOpen(false)}>
-          <div className="h-full w-[min(330px,88vw)]" onClick={(event) => event.stopPropagation()}>
-            <MainNavigation
-              mobile
-              open
-              darkMode={false}
-              receivingEnabled
-              activePath="/settings"
-              onClose={() => setAppMenuOpen(false)}
-              onToggleDarkMode={() => undefined}
-              onToggleReceiving={() => undefined}
-            />
-          </div>
-        </div>
-      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <button type="button" aria-label={appMenuOpen ? "Đóng menu" : "Mở menu"} onClick={() => setAppMenuOpen((open) => !open)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden">{appMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+            <button type="button" aria-label="Mở menu" onClick={() => window.dispatchEvent(new Event("chathub:open-navigation"))} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"><Menu className="h-5 w-5" /></button>
             <span className="hidden text-xs text-slate-400 sm:inline">Quản trị</span>
             <ChevronDown className="hidden h-3.5 w-3.5 text-slate-300 sm:block" />
             <span className="truncate text-sm font-semibold text-slate-800">Cài đặt</span>

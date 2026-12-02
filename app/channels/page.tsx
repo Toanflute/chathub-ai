@@ -25,7 +25,7 @@ import {
   X,
 } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
-import MainNavigation, { adminLinks, automationLinks, primaryLinks } from "@/components/main-navigation";
+import { adminLinks, automationLinks, primaryLinks } from "@/components/main-navigation";
 import NotificationDrawer, { type NotificationItem } from "@/components/notification-drawer";
 import SearchCommandPalette from "@/components/search-command-palette";
 import { useSettings } from "@/context/SettingsContext";
@@ -109,7 +109,6 @@ export default function ChannelsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [desktopApp, setDesktopApp] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [receivingEnabled, setReceivingEnabled] = useState(true);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -145,7 +144,18 @@ export default function ChannelsPage() {
     const useDarkMode = savedTheme === "dark";
     setAppOrigin(window.location.origin);
     setDarkMode(useDarkMode);
+    setReceivingEnabled(window.localStorage.getItem("chathub-receiving-enabled") !== "false");
     document.documentElement.classList.toggle("dark", useDarkMode);
+    const handleThemeChange = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      if (typeof enabled === "boolean") setDarkMode(enabled);
+    };
+    const handleReceivingChange = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      if (typeof enabled === "boolean") setReceivingEnabled(enabled);
+    };
+    window.addEventListener("chathub:theme-changed", handleThemeChange);
+    window.addEventListener("chathub:receiving-changed", handleReceivingChange);
     void loadChannels();
     void loadNotifications();
     const refreshOnReturn = () => {
@@ -187,6 +197,8 @@ export default function ChannelsPage() {
       removeChannelAuthListener?.();
       window.removeEventListener("focus", refreshOnReturn);
       document.removeEventListener("visibilitychange", refreshOnReturn);
+      window.removeEventListener("chathub:theme-changed", handleThemeChange);
+      window.removeEventListener("chathub:receiving-changed", handleReceivingChange);
     };
   }, []);
 
@@ -396,6 +408,7 @@ export default function ChannelsPage() {
     setDarkMode(next);
     document.documentElement.classList.toggle("dark", next);
     window.localStorage.setItem("chathub-theme", next ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("chathub:theme-changed", { detail: next }));
   }
 
   async function updateNotification(id: string, action: "read" | "delete" | "all") {
@@ -418,8 +431,8 @@ export default function ChannelsPage() {
     <main data-theme={darkMode ? "dark" : "light"} className={`flex h-[100dvh] flex-col overflow-hidden text-[#202638] ${darkMode ? "bg-[#0F131D]" : "bg-[#F5F6FA]"}`}>
       <header className="z-40 flex h-[58px] shrink-0 items-center justify-between bg-[#131722] px-3 text-white sm:px-5">
         <div className="flex w-1/3 items-center lg:hidden">
-          <button type="button" aria-label={drawerOpen ? "Đóng điều hướng" : "Mở điều hướng"} aria-expanded={drawerOpen} onClick={() => setDrawerOpen((open) => !open)} className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10">
-            {drawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <button type="button" aria-label="Mở điều hướng" onClick={() => window.dispatchEvent(new Event("chathub:open-navigation"))} className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10">
+            <Menu className="h-5 w-5" />
           </button>
         </div>
         <h1 className="w-1/3 text-center text-[16px] font-bold lg:hidden">Kênh</h1>
@@ -447,7 +460,12 @@ export default function ChannelsPage() {
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" role="switch" aria-checked={receivingEnabled} aria-label="Nhận hội thoại mới" onClick={() => setReceivingEnabled((enabled) => !enabled)} className={`relative h-[18px] w-8 rounded-full transition ${receivingEnabled ? "bg-emerald-500" : "bg-slate-600"}`}><span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition ${receivingEnabled ? "left-[16px]" : "left-[2px]"}`} /></button>
+            <button type="button" role="switch" aria-checked={receivingEnabled} aria-label="Nhận hội thoại mới" onClick={() => {
+              const next = !receivingEnabled;
+              setReceivingEnabled(next);
+              window.localStorage.setItem("chathub-receiving-enabled", String(next));
+              window.dispatchEvent(new CustomEvent("chathub:receiving-changed", { detail: next }));
+            }} className={`relative h-[18px] w-8 rounded-full transition ${receivingEnabled ? "bg-emerald-500" : "bg-slate-600"}`}><span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition ${receivingEnabled ? "left-[16px]" : "left-[2px]"}`} /></button>
             <button type="button" aria-label="Tìm kiếm" onClick={() => setSearchOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"><Search className="h-[18px] w-[18px]" /></button>
             <button type="button" aria-label="Thông báo" onClick={() => setNotificationOpen(true)} className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"><Activity className="h-[18px] w-[18px]" />{unreadNotificationCount > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px]">{unreadNotificationCount}</span>}</button>
             <button type="button" aria-label="Chuyển giao diện" onClick={toggleTheme} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10"><Settings2 className="h-[18px] w-[18px]" /></button>
@@ -456,7 +474,6 @@ export default function ChannelsPage() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <MainNavigation activePath="/channels" darkMode={darkMode} receivingEnabled={receivingEnabled} onToggleDarkMode={toggleTheme} onToggleReceiving={() => setReceivingEnabled((enabled) => !enabled)} />
         <div className="min-w-0 flex-1 overflow-y-auto">
           <section className="mx-auto max-w-[1440px] px-4 pb-8 pt-5 sm:px-6 lg:px-8 lg:pt-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -528,7 +545,6 @@ export default function ChannelsPage() {
       </div>
 
       <BottomNavigation activePath="/channels" />
-      <MainNavigation mobile open={drawerOpen} onClose={() => setDrawerOpen(false)} activePath="/channels" darkMode={darkMode} receivingEnabled={receivingEnabled} onToggleDarkMode={toggleTheme} onToggleReceiving={() => setReceivingEnabled((enabled) => !enabled)} />
 
       {addOpen && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) setAddOpen(false); }}>

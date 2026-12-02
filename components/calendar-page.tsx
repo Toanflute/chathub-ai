@@ -338,15 +338,15 @@ export default function CalendarPage() {
   const visibleDayCount = appointmentsForSelectedDay.length;
 
   return <main className="flex min-h-[100dvh] flex-col bg-[#F4F6F9] pb-[76px] text-slate-800 lg:pb-0">
-    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between bg-[#131722] px-4 text-white sm:px-6 lg:pl-[276px]">
+    <header className="relative z-30 flex h-14 shrink-0 items-center justify-between bg-[#131722] px-4 text-white sm:px-6">
       <button onClick={openMenu} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white" aria-label="Mở menu"><Menu className="h-5 w-5" /></button>
-      <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold lg:left-[calc(50%+130px)]">Lịch hẹn</h1>
+      <h1 className="absolute left-1/2 -translate-x-1/2 text-base font-semibold">Lịch hẹn</h1>
       <div className="flex items-center gap-1">
         <button aria-label="Tìm kiếm" onClick={() => document.dispatchEvent(new MouseEvent("click", { bubbles: true }))} className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Search className="h-[18px] w-[18px]" /></button>
         <button aria-label="Thông báo" className="relative rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><Bell className="h-[18px] w-[18px]" /><span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">3</span></button>
       </div>
     </header>
-    <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7 lg:pl-[284px]">
+    <section className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:py-7">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-[22px] font-bold tracking-tight text-slate-900 sm:text-2xl">Lịch hẹn</h2><p className="mt-1 text-xs text-slate-500">Theo dõi lịch và khung giờ của đội ngũ.</p></div>
         <div className="flex items-center gap-2">

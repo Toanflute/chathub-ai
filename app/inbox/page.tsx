@@ -36,7 +36,7 @@ import {
   Zap,
 } from "lucide-react";
 import BottomNavigation from "@/components/bottom-navigation";
-import MainNavigation, { adminLinks, automationLinks, primaryLinks } from "@/components/main-navigation";
+import { adminLinks, automationLinks, primaryLinks } from "@/components/main-navigation";
 import NotificationDrawer, { type NotificationItem } from "@/components/notification-drawer";
 import SearchCommandPalette from "@/components/search-command-palette";
 import { useSettings } from "@/context/SettingsContext";
@@ -135,7 +135,6 @@ export default function InboxPage() {
   const [activeStatus, setActiveStatus] = useState("Tất cả");
   const [activeAudience, setActiveAudience] = useState("Mọi người");
   const [activeChannelId, setActiveChannelId] = useState("");
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -165,7 +164,22 @@ export default function InboxPage() {
     const savedTheme = window.localStorage.getItem("chathub-theme");
     const useDarkMode = savedTheme === "dark";
     setDarkMode(useDarkMode);
+    setReceivingEnabled(window.localStorage.getItem("chathub-receiving-enabled") !== "false");
     document.documentElement.classList.toggle("dark", useDarkMode);
+    const handleThemeChange = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      if (typeof enabled === "boolean") setDarkMode(enabled);
+    };
+    const handleReceivingChange = (event: Event) => {
+      const enabled = (event as CustomEvent<boolean>).detail;
+      if (typeof enabled === "boolean") setReceivingEnabled(enabled);
+    };
+    window.addEventListener("chathub:theme-changed", handleThemeChange);
+    window.addEventListener("chathub:receiving-changed", handleReceivingChange);
+    return () => {
+      window.removeEventListener("chathub:theme-changed", handleThemeChange);
+      window.removeEventListener("chathub:receiving-changed", handleReceivingChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -370,6 +384,7 @@ export default function InboxPage() {
     setDarkMode(nextMode);
     document.documentElement.classList.toggle("dark", nextMode);
     window.localStorage.setItem("chathub-theme", nextMode ? "dark" : "light");
+    window.dispatchEvent(new CustomEvent("chathub:theme-changed", { detail: nextMode }));
   }
 
   async function toggleConversationLabel(label: string) {
@@ -386,12 +401,11 @@ export default function InboxPage() {
         <div className="flex w-1/3 items-center lg:hidden">
           <button
             type="button"
-            aria-label={drawerOpen ? "Đóng điều hướng" : "Mở điều hướng"}
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen((open) => !open)}
+            aria-label="Mở điều hướng"
+            onClick={() => window.dispatchEvent(new Event("chathub:open-navigation"))}
             className="flex h-9 w-9 items-center justify-center rounded-xl text-white transition hover:bg-white/10"
           >
-            {drawerOpen ? <X className="h-[21px] w-[21px]" /> : <Menu className="h-[21px] w-[21px]" />}
+            <Menu className="h-[21px] w-[21px]" />
           </button>
         </div>
         <h1 className="w-1/3 text-center text-[17px] font-bold tracking-wide lg:hidden">Tin nhắn</h1>
@@ -436,7 +450,12 @@ export default function InboxPage() {
             ))}
           </nav>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" role="switch" aria-checked={receivingEnabled} aria-label="Nhận hội thoại mới" onClick={() => setReceivingEnabled((enabled) => !enabled)} className={`relative h-[18px] w-8 rounded-full transition ${receivingEnabled ? "bg-emerald-500" : "bg-slate-600"}`}><span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition ${receivingEnabled ? "left-[16px]" : "left-[2px]"}`} /></button>
+            <button type="button" role="switch" aria-checked={receivingEnabled} aria-label="Nhận hội thoại mới" onClick={() => {
+              const next = !receivingEnabled;
+              setReceivingEnabled(next);
+              window.localStorage.setItem("chathub-receiving-enabled", String(next));
+              window.dispatchEvent(new CustomEvent("chathub:receiving-changed", { detail: next }));
+            }} className={`relative h-[18px] w-8 rounded-full transition ${receivingEnabled ? "bg-emerald-500" : "bg-slate-600"}`}><span className={`absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition ${receivingEnabled ? "left-[16px]" : "left-[2px]"}`} /></button>
             <IconButton label="Tìm kiếm" onClick={() => setSearchOpen(true)}><Search className="h-[18px] w-[18px] text-white" /></IconButton>
             <button type="button" aria-label="Thông báo" onClick={() => setNotificationsOpen((open) => !open)} className="relative flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10"><Bell className="h-[18px] w-[18px]" />{unreadNotificationCount > 0 && <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px]">{unreadNotificationCount}</span>}</button>
             <button type="button" aria-label="Chuy đổi giao diện" onClick={toggleDarkMode} className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10">{darkMode ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}</button>
@@ -789,16 +808,6 @@ export default function InboxPage() {
           if (item) setNoteDraft(item.notes.join("\n"));
           if (item?.unread) void markConversationRead(id);
         }}
-      />
-
-      <MainNavigation
-        mobile
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        darkMode={darkMode}
-        receivingEnabled={receivingEnabled}
-        onToggleDarkMode={toggleDarkMode}
-        onToggleReceiving={() => setReceivingEnabled((enabled) => !enabled)}
       />
 
     </main>
