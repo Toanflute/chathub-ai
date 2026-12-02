@@ -19,6 +19,16 @@ export type LocalChannel = {
 };
 
 const fileName = "channels.json";
+const platformPrefixes: Record<string, string> = {
+  zalo_personal: "ch-zp",
+  zalo_oa: "ch-zalo",
+  telegram_personal: "ch-tg",
+  telegram_bot: "ch-tgb",
+  facebook: "ch-fb",
+  instagram: "ch-ig",
+  chat_plugin: "ch-web",
+  discord: "ch-dc",
+};
 
 export function getLocalChannels() {
   return readLocalJsonArray<LocalChannel>(fileName);
@@ -26,7 +36,8 @@ export function getLocalChannels() {
 
 export function createLocalChannel(name: string, platform: string, connected: boolean) {
   return updateLocalJsonArray<LocalChannel, LocalChannel>(fileName, (channels) => {
-    const prefix = platform === "zalo_personal" ? "ch-zp" : `ch-${platform}`;
+    const prefix = platformPrefixes[platform];
+    if (!prefix) throw new Error("Loại kênh không được hỗ trợ.");
     const usedCodes = new Set(channels.map((channel) => channel.code));
     let sequence = 1;
     while (usedCodes.has(`${prefix}-${String(sequence).padStart(2, "0")}`)) sequence += 1;

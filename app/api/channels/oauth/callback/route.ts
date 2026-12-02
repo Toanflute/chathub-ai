@@ -130,11 +130,15 @@ async function connectMeta(channel: { id: string; platform: string; name: string
   const accountName = channel.platform === "instagram" && typeof instagramAccount?.username === "string"
     ? `@${instagramAccount.username}`
     : typeof page.name === "string" ? page.name : channel.name;
+  await providerJson(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(page.id)}/subscribed_apps?${new URLSearchParams({
+    subscribed_fields: "messages,messaging_postbacks",
+    access_token: page.access_token,
+  }).toString()}`, { method: "POST" });
   await prisma.channelConnection.update({
     where: { id: channel.id },
     data: {
       status: "connected",
-      credentialsEncrypted: encryptChannelCredentials({ accessToken: page.access_token }),
+      credentialsEncrypted: encryptChannelCredentials({ accessToken: page.access_token, pageId: page.id }),
       externalAccountId: accountId,
       connectedAt: new Date(),
       lastError: null,

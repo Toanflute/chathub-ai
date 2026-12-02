@@ -90,6 +90,11 @@ function platformInfo(id: string) {
   return platforms.find((platform) => platform.id === id) ?? platforms[0];
 }
 
+function isChannelOperational(channel: Channel) {
+  return channel.enabled
+    && (channel.status === "connected" || (channel.platform === "chat_plugin" && channel.configurationReady));
+}
+
 function PlatformLogo({ platform, size = "md" }: { platform: string; size?: "sm" | "md" | "lg" }) {
   const info = platformInfo(platform);
   const sizeClass = size === "lg" ? "h-12 w-12 rounded-2xl text-[22px]" : size === "sm" ? "h-8 w-8 rounded-xl text-sm" : "h-10 w-10 rounded-xl text-lg";
@@ -206,8 +211,8 @@ export default function ChannelsPage() {
   const unreadNotificationCount = notifications.filter((notification) => notification.unread).length;
   const counts = useMemo(() => ({
     all: channels.length,
-    active: channels.filter((channel) => channel.enabled && (channel.status === "connected" || channel.configurationReady)).length,
-    attention: channels.filter((channel) => !channel.enabled || (channel.status !== "connected" && !channel.configurationReady)).length,
+    active: channels.filter(isChannelOperational).length,
+    attention: channels.filter((channel) => !isChannelOperational(channel)).length,
   }), [channels]);
   const visibleChannels = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("vi");
@@ -215,7 +220,7 @@ export default function ChannelsPage() {
       const info = platformInfo(channel.platform);
       const matchesQuery = !normalizedQuery || `${channel.name} ${info.label} ${channel.code}`.toLocaleLowerCase("vi").includes(normalizedQuery);
       const matchesStatus = statusFilter === "Tất cả"
-        || (statusFilter === "Hoạt động" ? channel.enabled && (channel.status === "connected" || channel.configurationReady) : !channel.enabled || (channel.status !== "connected" && !channel.configurationReady));
+        || (statusFilter === "Hoạt động" ? isChannelOperational(channel) : !isChannelOperational(channel));
       const matchesPlatform = platformFilter === "all" || channel.platform === platformFilter;
       return matchesQuery && matchesStatus && matchesPlatform;
     });
@@ -428,7 +433,7 @@ export default function ChannelsPage() {
   const tabClass = (selected: boolean) => `whitespace-nowrap border-b-2 px-1 pb-3 text-[12px] font-semibold transition ${selected ? "border-[#2B54C3] text-[#2B54C3]" : "border-transparent text-slate-500 hover:text-slate-800"}`;
 
   return (
-    <main data-theme={darkMode ? "dark" : "light"} className={`flex h-[100dvh] flex-col overflow-hidden text-[#202638] ${darkMode ? "bg-[#0F131D]" : "bg-[#F5F6FA]"}`}>
+    <main data-theme={darkMode ? "dark" : "light"} className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden text-[#202638] ${darkMode ? "bg-[#0F131D]" : "bg-[#F5F6FA]"}`}>
       <header className="z-40 flex h-[58px] shrink-0 items-center justify-between bg-[#131722] px-3 text-white sm:px-5">
         <div className="flex w-1/3 items-center lg:hidden">
           <button type="button" aria-label="Mở điều hướng" onClick={() => window.dispatchEvent(new Event("chathub:open-navigation"))} className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10">
@@ -675,7 +680,7 @@ export default function ChannelsPage() {
               {selectedChannel.platform === "telegram_bot" && (
                 <section className="rounded-xl border border-slate-200 p-3.5">
                   <SectionLabel>ĐĂNG NHẬP TELEGRAM BOT</SectionLabel>
-                  <p className="mt-1.5 text-[10px] leading-4 text-slate-500">Tạo bot với BotFather rồi nhập token. Token được xác minh qua Telegram và mã hoá trước khi lưu.</p>
+                  <p className="mt-1.5 text-[10px] leading-4 text-slate-500">Tạo bot với BotFather rồi nhập token. Token được xác minh và mã hoá trước khi lưu; cần CHANNELS_BASE_URL HTTPS công khai để nhận webhook.</p>
                   <form onSubmit={connectTelegram} className="mt-3 flex flex-col gap-2 sm:flex-row">
                     <input type="password" autoComplete="new-password" value={telegramToken} onChange={(event) => setTelegramToken(event.target.value)} placeholder="Bot token từ BotFather" className="h-9 min-w-0 flex-1 rounded-lg border border-slate-200 px-3 text-[11px] outline-none focus:border-[#8DA6E8]" />
                     <button type="submit" disabled={!telegramToken.trim() || connectingTelegram} className="flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#2B54C3] px-3 text-[10px] font-bold text-white disabled:opacity-50">{connectingTelegram ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}Xác minh Bot</button>
@@ -737,7 +742,7 @@ function ChannelCard({ channel, compact, desktopApp, onOpen, onConnect, onOpenSe
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <PlatformLogo platform={channel.platform} size={compact ? "sm" : "md"} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[13px] font-bold text-slate-900">{channel.name}</h3>
+          <button type="button" onClick={onOpen} className="block max-w-full truncate text-left text-[13px] font-bold text-slate-900 hover:text-[#2B54C3]">{channel.name}</button>
           <p className="mt-0.5 truncate text-[10px] text-slate-500">{platformInfo(channel.platform).label} · {platformInfo(channel.platform).description}</p>
         </div>
         <Toggle checked={channel.enabled} label={`Bật nhận tin nhắn từ ${channel.name}`} onChange={onToggle} />
@@ -761,7 +766,8 @@ function ChannelCard({ channel, compact, desktopApp, onOpen, onConnect, onOpenSe
 function StatusBadge({ channel }: { channel: Channel }) {
   if (!channel.enabled) return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500"><span className="h-1.5 w-1.5 rounded-full bg-slate-400" />Đã tắt</span>;
   if (channel.status === "connected") return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-semibold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{channel.platform === "chat_plugin" ? "Đang hoạt động" : "Đã đăng nhập"}</span>;
-  if (channel.configurationReady) return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-semibold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Sẵn sàng kết nối</span>;
+  if (channel.platform === "chat_plugin" && channel.configurationReady) return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-1 text-[9px] font-semibold text-emerald-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Đang hoạt động</span>;
+  if (channel.configurationReady) return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-50 px-2 py-1 text-[9px] font-semibold text-amber-700"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />Sẵn sàng kết nối</span>;
   return <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-rose-50 px-2 py-1 text-[9px] font-semibold text-rose-600"><span className="h-1.5 w-1.5 rounded-full bg-rose-500" />Cần cấu hình / Lỗi</span>;
 }
 

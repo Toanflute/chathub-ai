@@ -37,16 +37,33 @@ export default function ChatWidget({ channelConnectionId }: { channelConnectionI
     const storedConversation = window.localStorage.getItem(conversationKey) || "";
     setVisitorId(visitor);
     setConversationId(storedConversation);
-    const query = new URLSearchParams({ visitorId: visitor });
-    if (storedConversation) query.set("conversationId", storedConversation);
-    if (channelConnectionId) query.set("channelConnectionId", channelConnectionId);
-    fetch(`/api/chat?${query.toString()}`).then(async (response) => {
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Không thể tải lịch sử chat.");
-      setMessages((data.messages || []).map((message: ChatMessage) => ({ ...message, role: message.role === "user" ? "user" : "assistant" })));
-      if (data.conversationId && data.conversationId !== storedConversation) { setConversationId(data.conversationId); window.localStorage.setItem(conversationKey, data.conversationId); }
-      if (!data.conversationId && storedConversation) { setConversationId(""); window.localStorage.removeItem(conversationKey); }
-    }).catch((e) => setError(e.message || "Không thể tải lịch sử."));
+    let active = true;
+    const loadMessages = async () => {
+      const currentConversationId = window.localStorage.getItem(conversationKey) || "";
+      const query = new URLSearchParams({ visitorId: visitor });
+      if (currentConversationId) query.set("conversationId", currentConversationId);
+      if (channelConnectionId) query.set("channelConnectionId", channelConnectionId);
+      try {
+        const response = await fetch(`/api/chat?${query.toString()}`, { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Không thể tải lịch sử chat.");
+        if (!active) return;
+        setMessages((data.messages || []).map((message: ChatMessage) => ({ ...message, role: message.role === "user" ? "user" : "assistant" })));
+        if (data.conversationId && data.conversationId !== currentConversationId) {
+          setConversationId(data.conversationId);
+          window.localStorage.setItem(conversationKey, data.conversationId);
+        }
+        if (!data.conversationId && currentConversationId) {
+          setConversationId("");
+          window.localStorage.removeItem(conversationKey);
+        }
+      } catch (error) {
+        if (active) setError(error instanceof Error ? error.message : "Không thể tải lịch sử.");
+      }
+    };
+    void loadMessages();
+    const polling = window.setInterval(() => void loadMessages(), 4000);
+    return () => { active = false; window.clearInterval(polling); };
   }, [channelConnectionId]);
 
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" }); }, [messages, open, loading]);

@@ -165,10 +165,10 @@ export async function GET(request: Request) {
         channel: CHAT_CHANNEL,
         ...(channelConnection ? { channelConnectionId: channelConnection.id } : {}),
       },
-      include: { messages: { where: { role: { in: ["user", "assistant"] } }, orderBy: { createdAt: "asc" }, take: 100 } },
+      include: { messages: { where: { role: { in: ["user", "assistant", "agent"] } }, orderBy: { createdAt: "asc" }, take: 100 } },
     });
     if (!conversation) return NextResponse.json({ conversationId: null, messages: [] });
-    return NextResponse.json({ conversationId: conversation.id, status: conversation.status, messages: conversation.messages.map(({ id, role, content, createdAt }) => ({ id, role, content, createdAt })) });
+    return NextResponse.json({ conversationId: conversation.id, status: conversation.status, messages: conversation.messages.map(({ id, role, content, createdAt }) => ({ id, role: role === "agent" ? "assistant" : role, content, createdAt })) });
   } catch { return NextResponse.json({ error: "Không thể tải lịch sử chat." }, { status: 500 }); }
 }
 

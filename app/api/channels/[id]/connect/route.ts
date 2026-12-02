@@ -157,11 +157,33 @@ export async function POST(request: Request, { params }: Params) {
     }
     const bot = result.result as { id?: number; username?: string };
     if (typeof bot.id !== "number") throw new Error("Telegram trả về thông tin bot không hợp lệ.");
+    const baseUrlValue = process.env.CHANNELS_BASE_URL;
+    if (!baseUrlValue) return NextResponse.json({ error: "Cấu hình CHANNELS_BASE_URL công khai trước khi bật webhook nhận tin nhắn." }, { status: 503 });
+    const baseUrl = new URL(baseUrlValue);
+    if (baseUrl.protocol !== "https:" || baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || baseUrl.pathname !== "/") {
+      return NextResponse.json({ error: "CHANNELS_BASE_URL phải là URL HTTPS công khai hợp lệ để Telegram gửi webhook." }, { status: 503 });
+    }
+    const webhookSecret = randomBytes(32).toString("base64url");
+    const webhookResponse = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: `${baseUrl.origin}/api/channels/webhooks/telegram/${encodeURIComponent(channel.id)}`,
+        secret_token: webhookSecret,
+        allowed_updates: ["message"],
+      }),
+      signal: AbortSignal.timeout(15_000),
+      cache: "no-store",
+    });
+    const webhookResult: unknown = await webhookResponse.json();
+    if (!webhookResponse.ok || !webhookResult || typeof webhookResult !== "object" || !("ok" in webhookResult) || webhookResult.ok !== true) {
+      return NextResponse.json({ error: "Telegram đã xác minh Bot Token nhưng không thể đăng ký webhook nhận tin nhắn." }, { status: 502 });
+    }
     await prisma.channelConnection.update({
       where: { id: channel.id },
       data: {
         status: "connected",
-        credentialsEncrypted: encryptChannelCredentials({ accessToken: token }),
+        credentialsEncrypted: encryptChannelCredentials({ accessToken: token, webhookSecret }),
         externalAccountId: String(bot.id),
         connectedAt: new Date(),
         lastError: null,
